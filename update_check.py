@@ -1,6 +1,7 @@
 """Check GitHub Releases for a newer ÆRx Player version."""
 
 import json
+import netsafe
 import re
 import threading
 from typing import Callable
@@ -13,6 +14,7 @@ try:
     _SESSION.headers['User-Agent'] = _USER_AGENT
 
     def _get_json(url):
+        netsafe.require_remote(url)
         r = _SESSION.get(url, timeout=6)
         r.raise_for_status()
         return r.json()
@@ -20,6 +22,7 @@ except ImportError:
     import urllib.request
 
     def _get_json(url):
+        netsafe.require_remote(url)
         req = urllib.request.Request(url, headers={'User-Agent': _USER_AGENT})
         with urllib.request.urlopen(req, timeout=6) as r:
             return json.loads(r.read())

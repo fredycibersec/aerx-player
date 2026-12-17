@@ -7,7 +7,7 @@ set -euo pipefail
 APP_DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 
 PKG_NAME="aerx-player"
-PKG_VERSION="${PKG_VERSION:-1.01}"
+PKG_VERSION="${PKG_VERSION:-1.1}"
 PKG_ARCH="all"
 PKG_FILE="${PKG_NAME}_${PKG_VERSION}_${PKG_ARCH}.deb"
 
@@ -36,7 +36,9 @@ install -d \
     "$STAGE/usr/share/doc/$PKG_NAME"
 
 # Fuentes Python
-for f in main.py player.py radio_browser.py metadata.py cover_lookup.py update_check.py podcasts.py; do
+# Todos los módulos de la raíz (antes iba una lista fija y los nuevos se quedaban fuera).
+for f in $(cd "$APP_DIR" && ls *.py); do
+    f="$(basename "$f")"
     install -m644 "$APP_DIR/$f" "$STAGE/$INSTALL_DIR/$f"
 done
 
@@ -119,6 +121,8 @@ Depends: python3 (>= 3.10),
  gstreamer1.0-plugins-base,
  gstreamer1.0-plugins-good,
  python3-requests,
+ python3-mutagen,
+ python3-defusedxml,
  fonts-inter
 Recommends: gstreamer1.0-plugins-bad,
  gstreamer1.0-plugins-ugly,

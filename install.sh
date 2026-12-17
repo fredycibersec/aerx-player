@@ -16,13 +16,14 @@ sudo apt-get install -y \
     gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
     gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly \
     gstreamer1.0-libav libgstreamer1.0-0 \
-    python3-pip \
+    python3-mutagen python3-requests python3-defusedxml \
     fonts-inter
 
 # ── 2. Dependencias Python ───────────────────────────────────────────────────
-echo "==> Instalando dependencias Python…"
-pip3 install --user --break-system-packages mutagen requests defusedxml 2>/dev/null \
-  || pip3 install --user mutagen requests defusedxml
+# Desde los paquetes de la distro y no con `pip --user`: lo instalado con pip
+# queda ligado a la versión menor de Python (~/.local/lib/python3.X) y
+# desaparece en silencio al actualizar la distro (p. ej. 3.12 → 3.14),
+# dejando la lista local sin carátulas.
 
 # ── 3. Binario ejecutable ────────────────────────────────────────────────────
 chmod +x "$BINARY"

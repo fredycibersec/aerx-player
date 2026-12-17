@@ -1,46 +1,130 @@
-name: Build & Release .deb
+name: Build & Release
 
 on:
   push:
     tags:
       - 'v*'
 
-jobs:
-  build:
-    runs-on: ubuntu-22.04
-    permissions:
-      contents: write
+# Por defecto, solo lectura; cada job pide lo que necesita.
+permissions:
+  contents: read
 
+jobs:
+  tests:
+    uses: ./.github/workflows/ci.yml
+
+  deb:
+    needs: tests
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Get version from tag
-        id: version
-        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-
-      - name: Install build dependencies
-        run: sudo apt-get install -y dpkg-dev
-
-      - name: Build .deb package
+      - name: Build .deb
         env:
-          PKG_VERSION: ${{ steps.version.outputs.VERSION }}
-        run: bash build-deb.sh
+          PKG_VERSION: ${{ github.ref_name }}
+        run: |
+          export PKG_VERSION="${PKG_VERSION#v}"
+          sudo apt-get install -y dpkg-dev
+          bash build-deb.sh
 
-      - name: Upload .deb as release asset
-        uses: softprops/action-gh-release@v2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deb
+          path: dist/*.deb
+          if-no-files-found: error
+
+  flatpak:
+    needs: tests
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
+      options: --privileged
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Nombre del bundle
+        id: name
+        run: echo "bundle=aerx-player_${GITHUB_REF_NAME#v}.flatpak" >> "$GITHUB_OUTPUT"
+
+      - name: Build .flatpak
+        uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3 # v6.8
+        with:
+          manifest-path: packaging/flatpak/es.aerx.player.yml
+          bundle: ${{ steps.name.outputs.bundle }}
+          cache-key: flatpak-builder-${{ github.sha }}
+          upload-artifact: false
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: flatpak
+          path: ${{ steps.name.outputs.bundle }}
+          if-no-files-found: error
+
+  release:
+    needs: [deb, flatpak]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write        # crear la release
+      id-token: write        # firmar la atestación (Sigstore)
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Sumas SHA-256
+        working-directory: dist
+        run: sha256sum *.deb *.flatpak | tee SHA256SUMS
+
+      # Atestación de procedencia: permite comprobar que los paquetes salen
+      # de este repo y de este workflow con
+      #   gh attestation verify <fichero> --repo fredycibersec/aerx-player
+      - name: Atestación de procedencia
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.deb
+            dist/*.flatpak
+
+      - name: Publicar release
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           name: "ÆRx Player ${{ github.ref_name }}"
           body: |
             ## Instalación
 
-            Descarga el archivo `.deb` y ejecuta:
+            **Debian / Ubuntu (.deb)**
 
             ```bash
-            sudo apt install ./aerx-player_${{ steps.version.outputs.VERSION }}_all.deb
+            sudo apt install ./aerx-player_*_all.deb
+            ```
+
+            **Cualquier distribución (Flatpak)**
+
+            ```bash
+            flatpak install --user ./aerx-player_*.flatpak
+            ```
+
+            El runtime de GNOME se descarga de Flathub la primera vez.
+
+            ## Verificar la descarga
+
+            ```bash
+            sha256sum -c SHA256SUMS --ignore-missing
+            gh attestation verify aerx-player_*.flatpak --repo ${{ github.repository }}
             ```
 
             Consulta el [README](https://github.com/${{ github.repository }}#readme) para más información.
-          files: dist/aerx-player_${{ steps.version.outputs.VERSION }}_all.deb
+          files: |
+            dist/*.deb
+            dist/*.flatpak
+            dist/SHA256SUMS
           draft: false
           prerelease: false

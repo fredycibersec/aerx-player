@@ -13,12 +13,13 @@
   <a href="../../releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/fredycibersec/aerx-player/total"></a>
   <a href="../../commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/fredycibersec/aerx-player"></a>
   <img alt="Platform: Linux" src="https://img.shields.io/badge/platform-Linux-informational?logo=linux&logoColor=white">
+  <img alt="Flatpak" src="https://img.shields.io/badge/Flatpak-disponible-4A86CF?logo=flatpak&logoColor=white">
   <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white">
 </p>
 
 <p align="center"><strong>Radio y Audio, sin fronteras.</strong></p>
 
-**ÆRx Player** es una aplicación de escritorio para **distribuciones basadas en Debian/Ubuntu** (Ubuntu 22.04+, Linux Mint 21+, Debian 12+) que permite escuchar emisoras de radio españolas en directo, seguir podcasts y reproducir archivos de audio locales, con una interfaz Material Design 3 integrada en el escritorio GNOME/Adwaita.
+**ÆRx Player** es una aplicación de escritorio para **distribuciones basadas en Debian/Ubuntu** (Ubuntu 22.04+, Linux Mint 21+, Debian 12+) y, mediante **Flatpak**, para cualquier distribución Linux, que permite escuchar emisoras de radio españolas en directo, seguir podcasts y reproducir archivos de audio locales, con una interfaz Material Design 3 integrada en el escritorio GNOME/Adwaita.
 
 > Anteriormente publicada como **RadioES**, el proyecto se relanza bajo la marca **ÆRx Player** junto con un rediseño Material Design 3 y soporte de podcasts.
 
@@ -29,12 +30,12 @@
 - **Podcasts** — búsqueda vía iTunes Search API, suscripción por feed RSS y descarga de episodios.
 - **+20 emisoras preconfiguradas** — RNE 1/2/3/4/5, Cadena SER, Cadena 100, Rock FM, Los 40, Europa FM, Cadena Dial, COPE, Onda Cero, Megastar FM, Kiss FM, Radio 3, Café del Mar y más.
 - **Descubrimiento de emisoras** vía [Radio Browser API](https://www.radio-browser.info/) (búsqueda en tiempo real).
-- **Reproductor de archivos de audio** — MP3, FLAC, OGG, M4A, AAC, WAV, OPUS.
+- **Reproductor de archivos de audio** — MP3, FLAC, OGG, M4A, AAC, WAV, OPUS, con carátula en la lista (también las incrustadas en Ogg/Opus).
 - **Edición de etiquetas ID3/FLAC/MP4** — título, artista, álbum, nº de pista y carátula, con guardado directo en el fichero.
 - **Búsqueda automática de carátula e info** vía MusicBrainz + Cover Art Archive, con iTunes Search API como respaldo.
 - **Interfaz Material Design 3** — paleta de color por tonos (claro/oscuro reactivo), indicadores de progreso "wavy" e iconografía Material Symbols.
 - **22 esquemas de color** — Dracula, Nord, Catppuccin, Gruvbox, Solarized, Monokai, Ayu, Tokyo Night, Kanagawa, Rosé Pine y más, seleccionables desde Ajustes.
-- **Modo mini-reproductor** — vista compacta con carátula, fondo desenfocado/sólido, título y transporte, redimensionando la ventana; ideal para dejarlo de fondo mientras trabajas.
+- **Modo mini-reproductor** — vista compacta con carátula rodeada por el anillo ambiental, fondo desenfocado/sólido, título, transporte y barra de progreso; ideal para dejarlo de fondo mientras trabajas.
 - **Fondo de carátula a pantalla completa** con difuminado y oscurecido al ocultar el panel lateral, si la carátula tiene buena resolución.
 - **Comprobación de actualizaciones** desde "Acerca de", con enlace directo de descarga del `.deb` cuando hay una versión más reciente en GitHub.
 - **Visualizador de espectro multi-modo** — 9 estilos: Gauss, barras agrupadas, osciloscopio (por defecto), barras clásicas, espectrograma, radial, espejo, vúmetro y partículas. Además, un anillo ambiental monocromo siempre visible alrededor de la carátula.
@@ -45,7 +46,12 @@
 - **Notificaciones de escritorio** al cambiar la canción en radio.
 - **Caché persistente** de la lista MP3 y carpeta de música configurable con escaneo recursivo.
 - **Interfaz responsiva** con panel lateral adaptable (`Adw.OverlaySplitView`).
-- **Atajos de teclado** — `Espacio` play/pause · `←/→` anterior/siguiente · `M` silenciar.
+- **Atajos de teclado** — `Espacio` play/pause (detener/reconectar en radio) · `←/→` anterior/siguiente · `M` silenciar.
+- **Teclas multimedia y controles del escritorio (MPRIS)** — título, artista y carátula en el panel de GNOME/KDE y en la pantalla de bloqueo.
+- **Radio sin cortes** — en directo no hay pausa: el botón detiene y reconecta al punto en directo, y si el stream se corta se reintenta solo (hasta 3 veces).
+- **Recuerda la sesión** — al abrir deja preparada la última emisora o canción y vuelve al modo mini si lo dejaste así.
+- **No deja suspender el equipo** mientras suena algo.
+- **Seguro por defecto** — solo se abren URLs `http`/`https`, se validan los favoritos importados y los feeds, y las imágenes se limitan a formatos comunes (ver [Seguridad](#seguridad)).
 
 ---
 
@@ -58,7 +64,7 @@
 
 <p align="center">
   <img alt="Reproduciendo radio" src="assets/screenshots/radio.png" width="791">
-  <br><sub>Radio en directo — visualizador y anillo ambiental</sub>
+  <br><sub>Radio en directo — visualizador, anillo ambiental y botón de detener</sub>
 </p>
 
 <p align="center">
@@ -67,20 +73,25 @@
 </p>
 
 <p align="center">
+  <img alt="Lista de música local con carátulas" src="assets/screenshots/lista-local.png" width="791">
+  <br><sub>Lista de música local con sus carátulas</sub>
+</p>
+
+<p align="center">
   <img alt="Modo mini-reproductor" src="assets/screenshots/mini.png" width="396">
-  <br><sub>Modo mini-reproductor</sub>
+  <br><sub>Modo mini-reproductor — anillo ambiental y barra de progreso</sub>
 </p>
 
 ---
 
-## Instalación (Debian/Ubuntu)
+## Instalación
 
-### Opción 1 — Paquete `.deb` (recomendado)
+### Opción 1 — Paquete `.deb` (Debian/Ubuntu, recomendado)
 
 Descarga el último `.deb` desde la sección [Releases](../../releases/latest) e instálalo con:
 
 ```bash
-sudo apt install ./aerx-player_1.0_all.deb
+sudo apt install ./aerx-player_1.1_all.deb
 ```
 
 Esto instala todas las dependencias automáticamente. Después busca **ÆRx Player** en el lanzador de aplicaciones o ejecuta `aerx` en la terminal.
@@ -91,7 +102,33 @@ Para desinstalar:
 sudo apt remove aerx-player
 ```
 
-### Opción 2 — Ejecutar desde el código fuente
+### Opción 2 — Flatpak (cualquier distribución)
+
+Descarga `aerx-player_<versión>.flatpak` desde [Releases](../../releases/latest) e instálalo con:
+
+```bash
+flatpak install --user ./aerx-player_1.1.flatpak
+flatpak run es.aerx.player
+```
+
+La primera vez descarga el runtime de GNOME desde Flathub (hace falta tener Flathub configurado: `flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo`). La versión Flatpak funciona aislada: tiene acceso a la red, al audio y a tu carpeta de Música; otras carpetas se pueden elegir desde Ajustes.
+
+Para desinstalar:
+
+```bash
+flatpak uninstall es.aerx.player
+```
+
+### Verificar la descarga
+
+Cada release incluye `SHA256SUMS` y una atestación de procedencia firmada por GitHub Actions:
+
+```bash
+sha256sum -c SHA256SUMS --ignore-missing
+gh attestation verify aerx-player_1.1.flatpak --repo fredycibersec/aerx-player
+```
+
+### Opción 3 — Ejecutar desde el código fuente
 
 **Requisitos previos:**
 
@@ -104,8 +141,8 @@ sudo apt install \
     gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
     gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly \
     gstreamer1.0-libav \
+    python3-mutagen python3-requests python3-defusedxml \
     fonts-inter
-pip3 install --user mutagen requests
 ```
 
 **Lanzar:**
@@ -121,9 +158,9 @@ bin/aerx
 
 ---
 
-## Compilar el paquete `.deb`
+## Compilar los paquetes
 
-Requiere `dpkg-dev`:
+**`.deb`** (requiere `dpkg-dev`):
 
 ```bash
 sudo apt install dpkg-dev
@@ -131,7 +168,22 @@ bash build-deb.sh
 # El paquete se genera en dist/aerx-player_<versión>_all.deb
 ```
 
-El workflow de CI/CD en `.github/workflows/build-release.yml` construye y publica el `.deb` automáticamente cuando se crea un tag `v*`.
+**Flatpak** (requiere `org.flatpak.Builder` de Flathub):
+
+```bash
+flatpak install --user flathub org.flatpak.Builder
+flatpak run org.flatpak.Builder --user --install --force-clean \
+    --install-deps-from=flathub build-dir packaging/flatpak/es.aerx.player.yml
+```
+
+**CI/CD:** `.github/workflows/ci.yml` pasa el lint (`ruff`) y los tests (`pytest`) en cada push y pull request. Al crear un tag `v*`, `.github/workflows/build-release.yml` los vuelve a pasar, construye el `.deb` y el `.flatpak`, genera `SHA256SUMS` y la atestación de procedencia, y lo publica todo en la release.
+
+**Tests:**
+
+```bash
+sudo apt install python3-pytest
+python3 -m pytest tests
+```
 
 ---
 
@@ -144,9 +196,9 @@ El workflow de CI/CD en `.github/workflows/build-release.yml` construye y public
 | `gir1.2-adw-1`                   | libadwaita (diseño GNOME HIG)  |
 | `gir1.2-gstreamer-1.0`           | GStreamer (reproducción audio) |
 | `gstreamer1.0-plugins-*`         | Codecs MP3, AAC, Vorbis, etc.  |
-| `python3-requests` *(o pip)*     | Descarga de emisoras/logos/podcasts |
-| `python3-mutagen` *(opcional)*   | Lectura de metadatos MP3/FLAC  |
-| `python3-defusedxml` *(opcional)* | Parseo seguro de feeds RSS de podcasts |
+| `python3-requests`               | Descarga de emisoras/logos/podcasts |
+| `python3-mutagen`                | Metadatos y carátulas de los archivos locales |
+| `python3-defusedxml`             | Parseo seguro de feeds RSS de podcasts |
 
 ---
 
@@ -161,6 +213,10 @@ aerx-player/
 ├── metadata.py          # Lectura de etiquetas ID3/FLAC/MP4
 ├── cover_lookup.py       # Búsqueda automática de carátula (MusicBrainz/iTunes)
 ├── update_check.py      # Comprobación de nuevas versiones vía GitHub Releases
+├── netsafe.py           # Validación de URLs, emisoras importadas, descargas e imágenes
+├── mpris.py             # Teclas multimedia y controles del escritorio (MPRIS)
+├── tests/               # Tests (pytest) y ficheros de audio de prueba
+├── packaging/flatpak/   # Manifiesto Flatpak y metadatos AppStream
 ├── bin/aerx              # Lanzador de shell
 ├── assets/branding/      # Logo, símbolo e icono de marca (SVG)
 ├── data/
@@ -170,7 +226,7 @@ aerx-player/
 ├── aerx-player.desktop   # Entrada del lanzador de aplicaciones
 ├── build-deb.sh          # Script para generar el .deb
 ├── install.sh            # Instalador para ejecutar desde fuente
-└── dist/                 # Paquetes .deb generados
+└── dist/                 # Paquetes .deb y .flatpak generados
 ```
 
 ---
@@ -179,6 +235,7 @@ aerx-player/
 
 | Versión     | Cambios destacados |
 |-------------|-------------------|
+| 1.1         | **Paquete Flatpak** y publicación con `SHA256SUMS` y atestación de procedencia. **Teclas multimedia y controles del escritorio (MPRIS)**. Mini-reproductor con el anillo ambiental alrededor de la carátula y **barra de progreso** (sustituye al espectrograma de barras). **Radio:** el botón detiene y reconecta en directo en vez de pausar (un stream pausado mucho rato fallaba al reanudar), con reconexión automática si se corta. Recuerda la última emisora o canción y el modo mini; no deja suspender el equipo mientras suena. **Carátulas:** se leen las de Ogg/Opus, se prefiere la portada cuando hay varias, se recuperan las que faltaban en la lista local y ya no se deforman las no cuadradas; aviso si falta `python3-mutagen`. Visualizador más ligero (reloj de fotogramas de GTK, espectrograma en caché ~50× más rápido). **Seguridad:** solo URLs `http`/`https` en emisoras, podcasts y reproductor, validación de favoritos importados, extensiones de descarga y enlaces de actualización, imágenes limitadas a PNG/JPEG/WebP/GIF/ICO. Corrige que, tras escuchar un podcast, una canción local se marcara como el episodio y no pasara a la siguiente. Tests y lint en CI. |
 | 1.01        | Cambios menores. El audio se identifica ante PipeWire/PulseAudio como **ÆRx Player** (antes "python3"), con volumen y silencio propios en el mezclador del sistema en vez de compartirlos con otros programas Python. Capturas de pantalla del README recortadas al borde de la ventana. |
 | 1.0         | **Primera versión estable.** Modo mini-reproductor (carátula, fondo desenfocado/sólido, transporte, ventana redimensionada). Espectrograma frecuencia/tiempo y anillo ambiental monocromo alrededor de la carátula, nuevos en el visualizador. Osciloscopio como visualización por defecto. Slider de volumen rediseñado (línea recta, mismo grosor que el indicador de progreso). Corrige el desfase del espectrograma respecto al audio, la carátula del mini-reproductor para emisoras de radio, y anterior/siguiente en modo mini. |
 | 0.99-beta3  | **Esquemas de color** — nuevo selector en Ajustes con 22 paletas completas de temas de editor/terminal conocidos (Dracula, Nord, Catppuccin, Gruvbox, Solarized, Monokai, Ayu, Tokyo Night, Kanagawa, Rosé Pine y más), además del ÆRx por defecto. Hedge de compatibilidad CSS para libadwaita 1.6+/GTK 4.16+ (custom properties `var(--nombre)` junto a `@define-color`), confirmado en Ubuntu 26.04.1. |
@@ -198,6 +255,7 @@ aerx-player/
 | Debian 12 (Bookworm)     | ✅ Probado |
 | Pop!_OS 22.04            | ✅ Compatible |
 | Otras distros Debian/Ubuntu | ⚠️ Sin probar |
+| Cualquier distro con Flatpak | ✅ Vía Flatpak (runtime GNOME 51) |
 
 > **Nota:** requiere GTK 4.6+ y libadwaita 1.x. En distros más antiguas (Ubuntu 20.04, Debian 11) la versión de GTK del sistema es insuficiente.
 
@@ -211,8 +269,21 @@ aerx-player/
 - **Proponer una idea:** abre un [issue de mejora](../../issues/new?template=feature_request.yml) describiendo el problema que resuelve y la solución propuesta.
 - **Vulnerabilidades de seguridad:** **no** uses un issue público — sigue el proceso descrito en [SECURITY.md](SECURITY.md).
 - **Pull requests:** haz un fork del repositorio, crea una rama descriptiva (`fix/...`, `feat/...`) y abre el PR contra `main` (la plantilla te guía sobre qué incluir). Para cambios grandes, abre antes un issue para discutir el enfoque.
-- **Entorno de desarrollo:** sigue la [Opción 2 de instalación](#opción-2--ejecutar-desde-el-código-fuente) para ejecutar la app desde el código fuente y probar tus cambios con `python3 main.py`.
+- **Entorno de desarrollo:** sigue la [Opción 3 de instalación](#opción-3--ejecutar-desde-el-código-fuente) para ejecutar la app desde el código fuente y probar tus cambios con `python3 main.py` (`AERX_DEBUG=1 python3 main.py` muestra también los errores que la app recupera sola). Antes del PR, pasa `python3 -m pytest tests` y `ruff check .`.
 - **Estilo:** mantén la consistencia con el resto del código (nombres en español para UI/comentarios de dominio, PEP 8 razonable) y evita añadir dependencias nuevas sin justificarlo en el PR.
+
+---
+
+## Seguridad
+
+- El reproductor y las descargas solo aceptan URLs `http`/`https`; un feed de podcast o un fichero de favoritos manipulado no puede apuntar a ficheros locales ni a recursos de red como `smb://`.
+- Los favoritos importados se validan (tipos, longitud de campos, tamaño del fichero) y las descargas de episodios solo se guardan con extensiones de audio.
+- Las imágenes (carátulas, logos) se aceptan solo en PNG, JPEG, WebP, GIF o ICO, con tamaño y dimensiones máximas.
+- Los feeds RSS se leen con `defusedxml` y todas las respuestas de red tienen un tamaño máximo.
+- MPRIS no acepta `OpenUri`: ningún otro programa de la sesión puede pedirle que abra una dirección.
+- Las releases incluyen `SHA256SUMS` y atestación de procedencia; las acciones de CI están fijadas por SHA.
+
+Para reportar una vulnerabilidad, consulta [SECURITY.md](SECURITY.md).
 
 ---
 

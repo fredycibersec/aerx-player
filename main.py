@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """ÆRx Player – Radio y Audio. Reproductor de radio online y archivos MP3 (GTK4/Adwaita)."""
 
+import logging
 import sys
 import json
 import base64
@@ -39,21 +40,29 @@ import cover_lookup
 import update_check
 import podcasts
 import metadata as meta_mod
+import netsafe
+import mpris
+
+log = logging.getLogger('aerx')
 
 Gst.init(None)
 
-APP_VERSION = '1.01'
+APP_VERSION = '1.1'
 KOFI_URL    = 'https://ko-fi.com/saruman_dev'
 
 DATA_DIR      = Path(__file__).parent / 'data'
 STATIONS_FILE = DATA_DIR / 'spanish_stations.json'
-CONFIG_DIR    = Path.home() / '.local' / 'share' / 'aerx-player'
+# Directorio de datos XDG: ~/.local/share/aerx-player en una instalación
+# normal y ~/.var/app/es.aerx.player/data/aerx-player dentro de Flatpak
+# (donde ~/.local/share no es accesible).
+CONFIG_DIR    = Path(GLib.get_user_data_dir()) / 'aerx-player'
+IS_FLATPAK    = bool(os.environ.get('FLATPAK_ID'))
 CONFIG_FILE   = CONFIG_DIR / 'config.json'
 CACHE_FILE    = CONFIG_DIR / 'mp3_cache.json'
 PODCASTS_FILE = CONFIG_DIR / 'podcasts.json'
 PODCAST_DOWNLOAD_DIR = CONFIG_DIR / 'podcast_downloads'
 
-_LEGACY_CONFIG_DIR = Path.home() / '.local' / 'share' / 'radioes'
+_LEGACY_CONFIG_DIR = Path(GLib.get_user_data_dir()) / 'radioes'
 
 
 def _migrate_legacy_config_dir():
@@ -76,11 +85,28 @@ _HAS_BREAKPOINT    = hasattr(Adw, 'Breakpoint')
 # ── Helpers ────────────────────────────────────────────────────────────────────
 
 def _pixbuf_from_bytes(data: bytes, size: int = 200) -> GdkPixbuf.Pixbuf | None:
+    if not netsafe.is_safe_image(data):
+        return None
     try:
-        loader = GdkPixbuf.PixbufLoader()
-        loader.set_size(size, size)
+        loader = GdkPixbuf.PixbufLoader.new_with_type(netsafe.image_kind(data))
+
+        # Reduce al decodificar conservando la proporción (set_size(size,
+        # size) a secas deformaba las carátulas no cuadradas).
+        def _on_size_prepared(ldr, w, h):
+            if w > netsafe.MAX_IMAGE_SIDE or h > netsafe.MAX_IMAGE_SIDE:
+                raise ValueError('imagen demasiado grande')
+            if w > size or h > size:
+                scale = size / max(w, h)
+                ldr.set_size(max(1, int(w * scale)), max(1, int(h * scale)))
+        loader.connect('size-prepared', _on_size_prepared)
+
         loader.write(data)
-        loader.close()
+        try:
+            loader.close()
+        except GLib.Error:
+            # Muchas carátulas incrustadas traen bytes de relleno o un final
+            # truncado: close() se queja, pero la imagen ya está decodificada.
+            pass
         pb = loader.get_pixbuf()
         if pb:
             w, h = pb.get_width(), pb.get_height()
@@ -92,7 +118,7 @@ def _pixbuf_from_bytes(data: bytes, size: int = 200) -> GdkPixbuf.Pixbuf | None:
                 pb = pb.scale_simple(nw, nh, GdkPixbuf.InterpType.BILINEAR)
             return pb
     except Exception:
-        pass
+        log.debug('Error ignorado', exc_info=True)
     return None
 
 
@@ -113,9 +139,13 @@ _FULLSCREEN_MIN_SIDE = 150   # lado menor mínimo (px) para activar el fondo a p
 _COVER_BLUR_FACTOR    = 5    # downscale por pasada (pirámide iterativa, no un solo salto agresivo)
 _COVER_BLUR_PASSES    = 5    # nº de pasadas de downscale+upscale acumulativas
 
-_MINI_WINDOW_SIZE     = (300, 420)   # tamaño de ventana en modo mini (ancho, alto)
+_MINI_WINDOW_SIZE     = (300, 480)   # tamaño de ventana en modo mini (ancho, alto)
 _NORMAL_MIN_SIZE      = (480, 500)   # mínimo de la ventana en modo normal (ver __init__)
-_MINI_SPECTRUM_HEIGHT = 190          # ~ mitad de _MINI_WINDOW_SIZE[1], anclado abajo
+# Anillo ambiental del modo mini: (radio del hueco, grosor). El art_frame
+# mide ~134px (120 de imagen + 2×6 de margen + borde), así que el hueco va a
+# la mitad con unos píxeles de holgura — misma proporción que el de la vista
+# normal (94, 24) para su carátula de 176px.
+_MINI_HALO_GEOMETRY   = (72, 18)
 
 _COVER_BG_CSS = b"""
 .cover-dim-layer {
@@ -150,10 +180,21 @@ def _blur_pixbuf(pb: GdkPixbuf.Pixbuf, factor: int = _COVER_BLUR_FACTOR,
 
 def _cover_native_pixbuf(cover_data: bytes) -> GdkPixbuf.Pixbuf | None:
     """Decode cover_data once, at native resolution."""
+    if not netsafe.is_safe_image(cover_data):
+        return None
     try:
-        gbytes = GLib.Bytes.new(cover_data)
-        stream = Gio.MemoryInputStream.new_from_bytes(gbytes)
-        return GdkPixbuf.Pixbuf.new_from_stream(stream, None)
+        loader = GdkPixbuf.PixbufLoader.new_with_type(netsafe.image_kind(cover_data))
+
+        def _on_size_prepared(_ldr, w, h):
+            if w > netsafe.MAX_IMAGE_SIDE or h > netsafe.MAX_IMAGE_SIDE:
+                raise ValueError('imagen demasiado grande')
+        loader.connect('size-prepared', _on_size_prepared)
+        loader.write(cover_data)
+        try:
+            loader.close()
+        except GLib.Error:
+            pass
+        return loader.get_pixbuf()
     except Exception:
         return None
 
@@ -221,7 +262,7 @@ def _load_podcasts_data() -> dict:
                 data.setdefault('episodes', {})
                 return data
     except Exception:
-        pass
+        log.debug('Error ignorado', exc_info=True)
     return {'subscriptions': [], 'episodes': {}}
 
 
@@ -230,7 +271,7 @@ def _save_podcasts_data(data: dict):
 
 
 def _episode_download_path(guid: str, audio_url: str) -> Path:
-    ext = Path(urllib.parse.urlparse(audio_url).path).suffix or '.mp3'
+    ext = netsafe.safe_audio_ext(audio_url)
     name = hashlib.sha1(guid.encode('utf-8')).hexdigest()
     return PODCAST_DOWNLOAD_DIR / f'{name}{ext}'
 
@@ -625,7 +666,28 @@ class SpectrumVisualizer(Gtk.Overlay):
             # Anillo ambiental: siempre el mismo dibujo, sin selector de modo.
             btn.set_visible(False)
 
-        GLib.timeout_add(50, self._tick)
+        # Animación (caída de picos, ondas, partículas) sincronizada con el
+        # reloj de fotogramas de GTK en vez de un GLib.timeout_add(50) fijo:
+        # el tick callback solo corre mientras el widget está mapeado (no
+        # gasta nada con la ventana minimizada, en otra página o con el
+        # mini-reproductor oculto) y se quita solo en cuanto no queda nada
+        # que animar; push() lo vuelve a poner.
+        self._tick_id      = None
+        self._last_frame_us = None
+        self._anim_accum   = 0.0
+        # Espectrograma: superficie con las columnas ya pintadas, que se
+        # desplaza en vez de redibujar SPECTROGRAM_HISTORY × BANDS
+        # rectángulos en cada fotograma.
+        self._spec_surface = None
+        self._spec_surface_key = None   # (ancho, alto, escala)
+        self._spec_new_frames = 0       # frames añadidos desde el último pintado
+        self._ensure_ticking()
+
+    def _ensure_ticking(self):
+        if self._tick_id is None:
+            self._last_frame_us = None
+            self._anim_accum    = 0.0
+            self._tick_id = self._da.add_tick_callback(self._on_frame)
 
     def _on_cycle(self, _btn):
         current = self._MODES[self._mode]
@@ -634,6 +696,7 @@ class SpectrumVisualizer(Gtk.Overlay):
         self._mode = self._MODES.index(next_name)
         self._cycle_btn.set_tooltip_text('Modo: ' + self._LABELS[self._MODES[self._mode]])
         self._da.queue_draw()
+        self._ensure_ticking()
 
     def push(self, magnitudes: list):
         n = min(len(magnitudes), self.BANDS)
@@ -652,6 +715,7 @@ class SpectrumVisualizer(Gtk.Overlay):
             self._spec_history.append(list(self._mags))
             if len(self._spec_history) > self.SPECTROGRAM_HISTORY:
                 del self._spec_history[0]
+            self._spec_new_frames += 1
 
         if self._MODES[self._mode] == 'particles':
             # Detección simple de golpe de graves: subida brusca en las bandas más bajas
@@ -659,46 +723,74 @@ class SpectrumVisualizer(Gtk.Overlay):
             if (bass - self._prev_bass > 0.15 and bass > 0.35
                     and self._wave_cooldown <= 0):
                 self._waves.append({'progress': 0.0, 'strength': bass})
-                self._wave_cooldown = 6  # ~300ms a 50ms/tick, evita ráfagas de ondas
+                self._wave_cooldown = 0.3  # segundos, evita ráfagas de ondas
             self._prev_bass = bass
 
-        self._da.queue_draw()
+        if self._da.get_mapped():
+            self._da.queue_draw()
+        self._ensure_ticking()
 
     def reset(self):
         self._mags   = [self.THRESHOLD] * self.BANDS
         self._peaks  = [self.THRESHOLD] * self.BANDS
         self._spec_history = []
+        self._spec_surface = None
+        self._spec_new_frames = 0
         self._active = False
         self._waves  = []
         self._prev_bass     = 0.0
         self._wave_cooldown = 0
         self._da.queue_draw()
 
-    def _tick(self):
+    # Paso de animación: ~30 fps como mucho, aunque la pantalla vaya a 60/144 Hz.
+    ANIM_STEP = 1 / 30
+    # Velocidades por segundo (antes eran por tick de 50 ms).
+    DECAY_PER_S       = DECAY * 20    # dB/s de caída de los picos
+    PARTICLE_SPEED    = 0.012 * 20    # rad/s de las partículas orbitales
+    WAVE_SPEED        = 0.035 * 20    # progreso/s de las ondas
+
+    def _on_frame(self, _widget, clock):
+        now = clock.get_frame_time()
+        if self._last_frame_us is None:
+            self._last_frame_us = now
+            return GLib.SOURCE_CONTINUE
+        # Tope de 0,25 s: tras volver a mapearse no debe pegar un salto.
+        self._anim_accum += min(0.25, (now - self._last_frame_us) / 1e6)
+        self._last_frame_us = now
+        if self._anim_accum < self.ANIM_STEP:
+            return GLib.SOURCE_CONTINUE
+        dt, self._anim_accum = self._anim_accum, 0.0
+
         changed = False
+        decay = self.DECAY_PER_S * dt
         for i in range(self.BANDS):
             if self._peaks[i] > self._mags[i]:
-                self._peaks[i] = max(self._mags[i], self._peaks[i] - self.DECAY)
+                self._peaks[i] = max(self._mags[i], self._peaks[i] - decay)
                 changed = True
 
         if self._MODES[self._mode] == 'particles':
-            self._particle_phase = (self._particle_phase + 0.012) % 6.283185307179586
             if self._wave_cooldown > 0:
-                self._wave_cooldown -= 1
+                self._wave_cooldown -= dt
+            if self._active:
+                self._particle_phase = ((self._particle_phase + self.PARTICLE_SPEED * dt)
+                                        % 6.283185307179586)
+                changed = True  # partículas orbitales siguen moviéndose aunque no haya ondas
             if self._waves:
                 still_alive = []
                 for wave in self._waves:
-                    wave['progress'] += 0.035
+                    wave['progress'] += self.WAVE_SPEED * dt
                     if wave['progress'] < 1.0:
                         still_alive.append(wave)
                 self._waves = still_alive
                 changed = True
-            elif self._active:
-                changed = True  # partículas orbitales siguen moviéndose aunque no haya ondas
 
         if changed:
             self._da.queue_draw()
-        return True
+            return GLib.SOURCE_CONTINUE
+        # Nada que animar (pausa, silencio, fin de pista): se suelta el reloj
+        # de fotogramas hasta el próximo push().
+        self._tick_id = None
+        return GLib.SOURCE_REMOVE
 
     def _norm(self, db: float) -> float:
         return max(0.0, min(1.0, (db - self.THRESHOLD) / -self.THRESHOLD))
@@ -982,20 +1074,63 @@ class SpectrumVisualizer(Gtk.Overlay):
         cr.rectangle(0, 0, width, height)
         cr.fill()
 
-        col_w  = 3
-        n_cols = max(1, min(len(self._spec_history), int(width / col_w) + 1))
-        history = self._spec_history[-n_cols:]
-        row_h  = height / self.BANDS
-        x = width - len(history) * col_w
+        # Las columnas se pintan en una superficie propia que se reutiliza
+        # entre fotogramas: cada frame nuevo solo desplaza lo ya pintado
+        # col_w píxeles a la izquierda y añade sus columnas a la derecha.
+        # Antes se rehacían hasta ~320×40 rectángulos en Python cada vez.
+        col_w = self.SPECTROGRAM_COL_W
+        scale = self._da.get_scale_factor()
+        key   = (width, height, scale)
+        n_new = self._spec_new_frames
+        self._spec_new_frames = 0
 
-        for frame in history:
+        rebuild = (self._spec_surface is None or self._spec_surface_key != key
+                   or n_new * col_w >= width)
+        if rebuild:
+            surf = self._new_spec_surface(width, height, scale, _cairo)
+            n_cols = max(1, min(len(self._spec_history), int(width / col_w) + 1))
+            self._paint_spec_columns(_cairo.Context(surf), self._spec_history[-n_cols:],
+                                     width, height)
+        elif n_new:
+            surf = self._new_spec_surface(width, height, scale, _cairo)
+            sc = _cairo.Context(surf)
+            sc.set_source_surface(self._spec_surface, -n_new * col_w, 0)
+            sc.paint()
+            self._paint_spec_columns(sc, self._spec_history[-n_new:], width, height)
+        else:
+            surf = self._spec_surface
+        self._spec_surface     = surf
+        self._spec_surface_key = key
+
+        cr.set_source_surface(surf, 0, 0)
+        cr.paint()
+
+    SPECTROGRAM_COL_W = 3
+
+    @staticmethod
+    def _new_spec_surface(width, height, scale, _cairo):
+        surf = _cairo.ImageSurface(_cairo.FORMAT_ARGB32,
+                                   max(1, int(width * scale)), max(1, int(height * scale)))
+        surf.set_device_scale(scale, scale)
+        return surf
+
+    def _paint_spec_columns(self, cr, frames, width, height):
+        """Pinta `frames` como las últimas columnas (las más a la derecha)."""
+        col_w = self.SPECTROGRAM_COL_W
+        row_h = height / self.BANDS
+        x = width - len(frames) * col_w
+        for frame in frames:
             for band in range(self.BANDS):
                 norm = self._norm(frame[band])
                 if norm >= 0.03:
                     r, g, b, _a = self._amp_color(norm)
                     cr.set_source_rgba(r, g, b, min(1.0, norm))
                     y = height - (band + 1) * row_h
-                    cr.rectangle(x, y - 0.5, col_w + 0.6, row_h + 0.6)
+                    # Ancho exacto: x es entero (ancho del widget y col_w
+                    # enteros), así que no hay costuras que tapar en
+                    # horizontal, y una rebaba hacia la columna siguiente
+                    # se perdería al desplazar la superficie.
+                    cr.rectangle(x, y - 0.5, col_w, row_h + 0.6)
                     cr.fill()
             x += col_w
 
@@ -1279,6 +1414,14 @@ class RadioWindow(Adw.ApplicationWindow):
         self._player.connect('eos',              self._on_eos)
 
         self._current_station     = None
+        # Radio: True mientras el usuario quiere escuchar la emisión (aunque
+        # GStreamer esté un momento en PAUSED por buffering). En radio no hay
+        # pausa: el botón detiene y vuelve a conectar al directo.
+        self._radio_live          = False
+        # Reconexión automática si el stream se corta (red, servidor…).
+        self._radio_retry         = 0
+        self._radio_retry_id      = None
+        self._radio_playing_since = None
         self._current_file        = None
         self._current_episode     = None
         self._podcasts_data       = _load_podcasts_data()
@@ -1296,6 +1439,7 @@ class RadioWindow(Adw.ApplicationWindow):
         self._current_track_index = -1
         self._known_paths: set[str] = set()
         self._cache_save_timer    = None
+        self._current_mp3_row     = None
         self._split_view          = None
         self._sidebar_btn         = None
         self._mode_btn            = None
@@ -1323,6 +1467,7 @@ class RadioWindow(Adw.ApplicationWindow):
         self._cover_fullscreen_active = False
         self._mini_mode      = False
         self._normal_win_size = None
+        self._pending_uri    = None   # pista restaurada, aún sin reproducir
 
         self._config       = _load_config()
         self._theme_mode   = self._config.get('theme_mode', 'system')
@@ -1346,8 +1491,9 @@ class RadioWindow(Adw.ApplicationWindow):
 
         self._favorites: set[str] = set(self._config.get('favorites', []))
         self._music_folder = self._config.get(
-            'music_folder', str(Path.home() / 'musica')
-        )
+            'music_folder',
+            GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_MUSIC)
+            or str(Path.home() / 'musica'))
         self._check_updates_on_startup = self._config.get('check_updates_on_startup', True)
         self._desktop_notifications    = self._config.get('desktop_notifications', True)
         self._saved_volume  = self._config.get('volume', 0.8)
@@ -1359,10 +1505,15 @@ class RadioWindow(Adw.ApplicationWindow):
 
         self._build_ui()
         self.connect('close-request', self._on_close_request)
+        self._inhibit_cookie = 0
+        self._mpris_art = (None, '')   # (hash de la carátula, URL file:// escrita)
+        self._mpris = mpris.Mpris(self, mpris.desktop_entry_name())
         GLib.idle_add(self._load_builtin_stations)
         GLib.idle_add(self._load_persistent_mp3s)
+        GLib.idle_add(self._restore_last_session)
         if self._check_updates_on_startup:
             GLib.timeout_add(1500, self._check_updates_silently)
+        GLib.idle_add(self._warn_missing_dependencies)
 
     # ── UI construction ────────────────────────────────────────────────────────
 
@@ -1484,6 +1635,7 @@ class RadioWindow(Adw.ApplicationWindow):
             self._mini_cover_image.set_from_icon_name(fallback_icon)
             self._mini_cover_image.set_pixel_size(120)
         self._refresh_cover_backgrounds()
+        self._mpris_update()
 
     def _build_ui(self):
         root = Adw.ToolbarView()
@@ -1578,7 +1730,7 @@ class RadioWindow(Adw.ApplicationWindow):
                     bp.add_setter(self._split_view, 'collapsed', True)
                     self.add_breakpoint(bp)
                 except Exception:
-                    pass
+                    log.debug('Error ignorado', exc_info=True)
             split_container = self._split_view
         else:
             paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
@@ -2416,9 +2568,11 @@ class RadioWindow(Adw.ApplicationWindow):
 
         self._current_track_index = -1
         self._is_radio        = False
+        self._radio_live      = False
         self._current_station = None
         self._current_file    = None
         self._current_episode = {**ep, 'show_name': show.get('name', ''), 'row': row}
+        self._pending_uri     = None
 
         self._title_label.set_text(ep.get('title', ''))
         self._artist_label.set_text(show.get('name', ''))
@@ -2553,17 +2707,19 @@ class RadioWindow(Adw.ApplicationWindow):
             return
 
         for s in stations:
-            url = s.get('url_resolved') or s.get('url', '')
-            if not url:
+            if not isinstance(s, dict):
                 continue
-            station = {
+            station = netsafe.sanitize_station({
                 'name':        s.get('name', ''),
-                'url':         url,
+                'url':         s.get('url_resolved') or s.get('url', ''),
                 'favicon':     s.get('favicon', ''),
                 'genre':       s.get('tags', ''),
                 'bitrate':     s.get('bitrate', ''),
                 'description': s.get('country', ''),
-            }
+            })
+            if station is None:
+                continue
+            url = station['url']
             already_added = url in self._station_rows
             row = StationRow(station, is_favorite=already_added, on_toggle_fav=self._on_explore_add)
             if already_added:
@@ -2602,11 +2758,13 @@ class RadioWindow(Adw.ApplicationWindow):
             self._is_radio        = True
             self._current_station = row.station
             self._current_file    = None
+            self._current_episode = None
+            self._pending_uri     = None
             self._title_label.set_text(row.station.get('name', ''))
             self._artist_label.set_text(row.station.get('description', ''))
             self._album_label.set_text(str(row.station.get('genre', '')))
             self._set_radio_mode(True)
-            self._player.play(row.station.get('url', ''))
+            self._start_radio(row.station)
 
     def _build_radio_page(self):
         page_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -2821,9 +2979,10 @@ class RadioWindow(Adw.ApplicationWindow):
         return scroll
 
     def _build_mini_player(self) -> Gtk.Widget:
-        """Vista compacta: carátula, fondo desenfocado (o sólido si no hay
-        carátula apta), espectrograma decorativo, título/artista y
-        transporte (anterior/play-pause/siguiente). El botón de volver al
+        """Vista compacta: carátula con el anillo ambiental alrededor, fondo
+        desenfocado (o sólido si no hay carátula apta), título/artista,
+        barra de progreso (oculta en radio) y transporte
+        (anterior/play-pause/siguiente). El botón de volver al
         modo completo vive solo en la cabecera (el mismo que abre el modo
         mini), no hace falta duplicarlo aquí."""
         overlay = Gtk.Overlay()
@@ -2843,19 +3002,6 @@ class RadioWindow(Adw.ApplicationWindow):
         self._mini_dim_layer.set_visible(False)
         overlay.add_overlay(self._mini_dim_layer)
 
-        # Espectrograma decorativo, anclado a la mitad inferior, detrás del
-        # resto de la interfaz ("bajo la interfaz"). Lo que se degrada es
-        # el propio dibujo del espectro (alfa 50% abajo → 0% arriba, ver
-        # SpectrumVisualizer._draw), no una capa aparte tapándolo. Es
-        # puramente ambiental aquí, así que se oculta su botón de cambio
-        # de modo (visible en la página Reproduciendo normal).
-        self._mini_spectrum_viz = SpectrumVisualizer(bottom_fade=True, initial_mode='bars')
-        self._mini_spectrum_viz._cycle_btn.set_visible(False)
-        self._mini_spectrum_viz.set_valign(Gtk.Align.END)
-        self._mini_spectrum_viz.set_halign(Gtk.Align.FILL)
-        self._mini_spectrum_viz.set_size_request(-1, _MINI_SPECTRUM_HEIGHT)
-        overlay.add_overlay(self._mini_spectrum_viz)
-
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         content.set_valign(Gtk.Align.CENTER)
         content.set_halign(Gtk.Align.CENTER)
@@ -2873,7 +3019,16 @@ class RadioWindow(Adw.ApplicationWindow):
         self._mini_cover_image.set_margin_start(6); self._mini_cover_image.set_margin_end(6)
         self._mini_cover_image.set_margin_top(6);   self._mini_cover_image.set_margin_bottom(6)
         art_frame.set_child(self._mini_cover_image)
-        content.append(art_frame)
+
+        # Mismo anillo ambiental que rodea la carátula en la vista normal,
+        # a escala del mini (sustituye al antiguo espectrograma de barras).
+        self._mini_cover_halo = SpectrumVisualizer(ring_geometry=_MINI_HALO_GEOMETRY)
+        art_frame.set_valign(Gtk.Align.CENTER)
+        art_wrap = Gtk.Overlay()
+        art_wrap.set_child(self._mini_cover_halo)
+        art_wrap.add_overlay(art_frame)
+        art_wrap.set_halign(Gtk.Align.CENTER)
+        content.append(art_wrap)
 
         self._mini_title_label = Gtk.Label(label='Sin reproducir')
         self._mini_title_label.add_css_class('title-2')
@@ -2916,11 +3071,66 @@ class RadioWindow(Adw.ApplicationWindow):
 
         content.append(transport)
 
+        # Progreso de la canción, sincronizado con la barra de la vista
+        # normal (_update_position actualiza las dos). Oculta en radio.
+        self._mini_progress_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        self._mini_progress_box.set_size_request(252, -1)
+        self._mini_progress_box.set_halign(Gtk.Align.CENTER)
+
+        self._mini_pos_label = Gtk.Label(label='0:00')
+        self._mini_pos_label.add_css_class('caption')
+        self._mini_pos_label.add_css_class('numeric')
+        self._mini_progress_box.append(self._mini_pos_label)
+
+        self._mini_seek_bar = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 1, 0.01)
+        self._mini_seek_bar.set_hexpand(True)
+        self._mini_seek_bar.set_draw_value(False)
+        self._mini_seek_bar.add_css_class('m3-wavy')
+        self._mini_seek_bar.connect('change-value', self._on_seek)
+        self._mini_progress_box.append(self._mini_seek_bar)
+
+        self._mini_dur_label = Gtk.Label(label='0:00')
+        self._mini_dur_label.add_css_class('caption')
+        self._mini_dur_label.add_css_class('numeric')
+        self._mini_progress_box.append(self._mini_dur_label)
+
+        content.append(self._mini_progress_box)
+
         overlay.add_overlay(content)
         return overlay
 
     def _on_toggle_mini_clicked(self, _btn):
         self._set_mini_mode(not self._mini_mode)
+        self._config['mini_mode'] = self._mini_mode
+        threading.Thread(target=lambda: _save_config(self._config), daemon=True).start()
+
+    # ── Recordar la última sesión ────────────────────────────────────────────
+
+    def _remember_session(self, session: dict):
+        if self._config.get('last_session') == session:
+            return
+        self._config['last_session'] = session
+        threading.Thread(target=lambda: _save_config(self._config), daemon=True).start()
+
+    def _restore_last_session(self):
+        """Deja preparada (sin reproducir) la última emisora o pista y vuelve
+        al modo mini si se cerró en él. Va después de cargar las listas."""
+        session = self._config.get('last_session')
+        if isinstance(session, dict):
+            if session.get('kind') == 'radio':
+                row = self._station_rows.get(session.get('url', ''))
+                if row is not None:
+                    self._on_station_activated(self._radio_list, row, autoplay=False)
+            elif session.get('kind') == 'file':
+                i = 0
+                while (row := self._mp3_list.get_row_at_index(i)) is not None:
+                    if isinstance(row, Mp3Row) and row.path == session.get('path'):
+                        self._on_mp3_activated(self._mp3_list, row, autoplay=False)
+                        break
+                    i += 1
+        if self._config.get('mini_mode'):
+            self._set_mini_mode(True)
+        return GLib.SOURCE_REMOVE
 
     def _set_mini_mode(self, enabled: bool):
         if enabled == self._mini_mode:
@@ -2928,7 +3138,8 @@ class RadioWindow(Adw.ApplicationWindow):
         self._mini_mode = enabled
 
         if enabled:
-            self._normal_win_size = (self.get_width(), self.get_height())
+            w, h = self.get_width(), self.get_height()
+            self._normal_win_size = (w, h) if w > 0 and h > 0 else self.get_default_size()
             self._mode_stack.set_visible_child_name('mini')
             self._header_search.set_visible(False)
             if self._sidebar_btn:
@@ -3104,6 +3315,11 @@ class RadioWindow(Adw.ApplicationWindow):
         self._refresh_favorites_page()
 
     def _add_station_row(self, station: dict):
+        # Última barrera: ninguna emisora sin URL http(s) llega a la lista
+        # (ni, por tanto, al reproductor).
+        if not netsafe.is_remote_url(station.get('url')):
+            log.warning('Emisora descartada por URL no válida: %r', station.get('name'))
+            return
         genre = station.get('genre', '') or 'Sin género'
         if genre not in self._genre_headers:
             header = GenreHeaderRow(genre, self._toggle_genre_collapse)
@@ -3177,6 +3393,41 @@ class RadioWindow(Adw.ApplicationWindow):
                     'cover_data': cover_data,
                 }
                 self._add_mp3_row(path, tags)
+        self._refill_missing_covers([t['path'] for t in valid if not t.get('thumbnail')])
+
+    def _refill_missing_covers(self, paths: list):
+        """Vuelve a leer la carátula de las pistas que la caché guardó sin
+        miniatura. Una pista ya conocida no se relee al escanear, así que si
+        alguna vez entró sin carátula (p. ej. con mutagen sin instalar tras
+        actualizar Python) se quedaba así para siempre."""
+        if not paths or not meta_mod.HAS_MUTAGEN:
+            return
+
+        def _work():
+            found = []
+            for path in paths:
+                cover = meta_mod.read_tags(path).get('cover_data')
+                if cover:
+                    found.append((path, cover))
+            if found:
+                GLib.idle_add(self._apply_refilled_covers, found)
+
+        threading.Thread(target=_work, daemon=True).start()
+
+    def _apply_refilled_covers(self, found: list):
+        by_path = dict(found)
+        i = 0
+        while (row := self._mp3_list.get_row_at_index(i)) is not None:
+            if isinstance(row, Mp3Row) and row.path in by_path and not row.tags.get('cover_data'):
+                row.refresh({**row.tags, 'cover_data': by_path[row.path]})
+            i += 1
+        self._schedule_mp3_cache_save()
+        return GLib.SOURCE_REMOVE
+
+    def _schedule_mp3_cache_save(self, delay_ms: int = 2000):
+        if self._cache_save_timer:
+            GLib.source_remove(self._cache_save_timer)
+        self._cache_save_timer = GLib.timeout_add(delay_ms, self._save_mp3_cache_now)
 
     # ── Music folder ───────────────────────────────────────────────────────────
 
@@ -3249,6 +3500,7 @@ class RadioWindow(Adw.ApplicationWindow):
         idx = (names.index(self._play_mode) + 1) % len(self._PLAY_MODES)
         _mode, icon, label = self._PLAY_MODES[idx]
         self._play_mode = _mode
+        self._mpris_update()
         self._mode_btn.set_icon_name(icon)
         self._mode_btn.set_tooltip_text(label)
         self._config['play_mode'] = _mode
@@ -3262,6 +3514,8 @@ class RadioWindow(Adw.ApplicationWindow):
     def _on_close_request(self, _win):
         if self._sleep_timer_id:
             GLib.source_remove(self._sleep_timer_id)
+        self._set_inhibit(False)
+        self._mpris.close()
         self._save_mp3_cache_sync()
         self._player.dispose()
         return False  # allow the window to close
@@ -3368,18 +3622,24 @@ class RadioWindow(Adw.ApplicationWindow):
 
     # ── Playback event handlers ────────────────────────────────────────────────
 
-    def _on_station_activated(self, _listbox, row):
+    def _on_station_activated(self, _listbox, row, autoplay: bool = True):
         if not isinstance(row, StationRow):
             return
         self._current_track_index = self._row_index(self._radio_list, row)
         self._is_radio        = True
         self._current_station = row.station
         self._current_file    = None
+        self._current_episode = None
+        self._pending_uri     = None
+        self._remember_session({'kind': 'radio', 'url': row.station.get('url', '')})
         self._title_label.set_text(row.station.get('name', ''))
         self._artist_label.set_text(row.station.get('description', ''))
         self._album_label.set_text(row.station.get('genre', ''))
         self._set_radio_mode(True)
-        self._player.play(row.station.get('url', ''))
+        if autoplay:
+            self._start_radio(row.station)
+        else:
+            self._update_play_buttons(False)
         self._update_meta_chips({
             'Bitrate': f"{row.station.get('bitrate', '')}kbps",
         })
@@ -3396,12 +3656,16 @@ class RadioWindow(Adw.ApplicationWindow):
                     lambda data, err, r=row: self._on_station_logo(data, r),
                 )
 
-    def _on_mp3_activated(self, _listbox, row):
+    def _on_mp3_activated(self, _listbox, row, autoplay: bool = True):
         if not isinstance(row, Mp3Row):
             return
+        self._current_episode = None
+        self._remember_session({'kind': 'file', 'path': row.path})
         self._current_track_index = self._row_index(self._mp3_list, row)
         self._is_radio        = False
+        self._radio_live      = False
         self._current_file    = row.path
+        self._current_mp3_row = row
         self._current_station = None
         self._title_label.set_text(row.tags.get('title') or Path(row.path).stem)
         self._artist_label.set_text(row.tags.get('artist', ''))
@@ -3414,14 +3678,103 @@ class RadioWindow(Adw.ApplicationWindow):
         self._apply_cover_pixbuf(pb, 'm3-music-note-symbolic')
 
         uri = 'file://' + urllib.parse.quote(row.path)
-        self._player.play(uri)
+        if autoplay:
+            self._pending_uri = None
+            self._player.play(uri)
+        else:
+            # Sesión restaurada: queda preparada y suena al pulsar Play.
+            self._pending_uri = uri
+            self._update_play_buttons(False)
         chips = {}
         if row.tags.get('album'): chips['Álbum'] = row.tags['album']
         if row.tags.get('track'): chips['Pista'] = row.tags['track']
         self._update_meta_chips(chips)
 
     def _on_play_pause(self, _btn):
+        if self._pending_uri and not self._is_radio:
+            uri, self._pending_uri = self._pending_uri, None
+            self._player.play(uri)
+            return
+        if self._is_radio and self._current_station:
+            # Un stream en directo no admite búsquedas: si se deja en pausa
+            # un rato, el servidor corta la conexión y al reanudar falla.
+            # Por eso en radio el botón detiene y, al volver a pulsarlo,
+            # reconecta desde cero al punto en directo.
+            if self._radio_live:
+                self._stop_radio()
+            else:
+                self._start_radio(self._current_station)
+            return
         self._player.toggle_pause()
+
+    RADIO_MAX_RETRIES = 3
+
+    def _start_radio(self, station: dict):
+        self._cancel_radio_reconnect()
+        self._radio_retry = 0
+        self._radio_playing_since = None
+        self._radio_live = True
+        self._player.play(station.get('url', ''))
+        self._update_play_buttons(True)
+
+    def _stop_radio(self):
+        """Detiene la emisión pero conserva emisora, carátula y título, para
+        poder volver a conectar con el mismo botón."""
+        self._radio_live = False
+        self._cancel_radio_reconnect()
+        self._player.stop()
+        self._spectrum_viz.reset()
+        self._mini_cover_halo.reset()
+        self._cover_halo.reset()
+        self._update_play_buttons(False)
+
+    def _cancel_radio_reconnect(self):
+        if self._radio_retry_id:
+            GLib.source_remove(self._radio_retry_id)
+            self._radio_retry_id = None
+
+    def _try_radio_reconnect(self) -> bool:
+        """Programa un reintento con espera creciente (2, 4, 8 s). False si
+        ya se agotaron los intentos. Si la emisión llevaba un buen rato
+        sonando, el corte cuenta como uno nuevo y el contador se reinicia
+        (evita que una emisora que corta y acepta en bucle reintente sin fin)."""
+        if not (self._is_radio and self._radio_live and self._current_station):
+            return False
+        if (self._radio_playing_since is not None
+                and GLib.get_monotonic_time() - self._radio_playing_since > 30_000_000):
+            self._radio_retry = 0
+        self._radio_playing_since = None
+        if self._radio_retry >= self.RADIO_MAX_RETRIES:
+            self._cancel_radio_reconnect()
+            return False
+        self._radio_retry += 1
+        delay = 2 ** self._radio_retry
+        log.info('Stream cortado; reintento %d/%d en %d s',
+                 self._radio_retry, self.RADIO_MAX_RETRIES, delay)
+        toast = Adw.Toast(title=f'Se cortó la emisión. Reconectando '
+                                f'({self._radio_retry}/{self.RADIO_MAX_RETRIES})…')
+        toast.set_timeout(delay)
+        self._toast_overlay.add_toast(toast)
+        self._cancel_radio_reconnect()
+        self._radio_retry_id = GLib.timeout_add_seconds(delay, self._radio_reconnect_now)
+        return True
+
+    def _radio_reconnect_now(self):
+        self._radio_retry_id = None
+        if self._is_radio and self._radio_live and self._current_station:
+            self._player.play(self._current_station.get('url', ''))
+        return GLib.SOURCE_REMOVE
+
+    def _update_play_buttons(self, playing: bool):
+        if self._is_radio:
+            icon = 'm3-stop-symbolic' if self._radio_live else 'm3-play-arrow-symbolic'
+            tip  = 'Detener la emisión' if self._radio_live else 'Escuchar en directo'
+        else:
+            icon = 'm3-pause-symbolic' if playing else 'm3-play-arrow-symbolic'
+            tip  = 'Pausar' if playing else 'Reproducir'
+        for btn in (self._play_btn, self._mini_play_btn):
+            btn.set_icon_name(icon)
+            btn.set_tooltip_text(tip)
 
     def _on_prev_track(self, _btn):
         self._navigate(-1)
@@ -3477,12 +3830,16 @@ class RadioWindow(Adw.ApplicationWindow):
         return visible[new_pos][1]
 
     def _on_stop(self, _btn):
+        self._radio_live = False
+        self._cancel_radio_reconnect()
         self._player.stop()
         self._stop_position_timer()
         self._seek_bar.set_value(0)
         self._pos_label.set_text('0:00')
+        self._mini_seek_bar.set_value(0)
+        self._mini_pos_label.set_text('0:00')
         self._spectrum_viz.reset()
-        self._mini_spectrum_viz.reset()
+        self._mini_cover_halo.reset()
         self._cover_halo.reset()
         self._play_btn.set_icon_name('m3-play-arrow-symbolic')
         self._mini_play_btn.set_icon_name('m3-play-arrow-symbolic')
@@ -3492,6 +3849,7 @@ class RadioWindow(Adw.ApplicationWindow):
     def _on_volume_changed(self, scale):
         value = scale.get_value()
         self._player.set_volume(value)
+        self._mpris_update()
 
         # Mantiene el icono de mute en sync también cuando el volumen se
         # arrastra a mano (no solo al pulsar el botón/atajo M).
@@ -3518,11 +3876,123 @@ class RadioWindow(Adw.ApplicationWindow):
         _pos, dur = self._player.get_position()
         if dur > 0:
             self._player.seek(int(value * dur))
+            self._mpris.seeked(int(value * dur) // 1000)
         return False
+
+    # ── Integración con el escritorio: suspensión y MPRIS ───────────────────
+
+    def _set_inhibit(self, playing: bool):
+        """Evita que el equipo se suspenda mientras suena algo."""
+        app = self.get_application()
+        if not app:
+            return
+        if playing and not self._inhibit_cookie:
+            self._inhibit_cookie = app.inhibit(
+                self, Gtk.ApplicationInhibitFlags.SUSPEND, 'Reproduciendo audio')
+        elif not playing and self._inhibit_cookie:
+            app.uninhibit(self._inhibit_cookie)
+            self._inhibit_cookie = 0
+
+    def _mpris_update(self):
+        if getattr(self, '_mpris', None):
+            self._mpris.update()
+
+    def _mpris_art_url(self) -> str:
+        """Escribe la carátula actual en la caché y devuelve su file://, que
+        es lo que MPRIS espera en mpris:artUrl. Solo reescribe si cambia."""
+        data = self._current_cover_data
+        if not data or not netsafe.is_safe_image(data):
+            return ''
+        digest = hashlib.sha1(data).hexdigest()
+        if self._mpris_art[0] == digest:
+            return self._mpris_art[1]
+        art_dir = Path(GLib.get_user_cache_dir()) / 'aerx-player' / 'mpris'
+        try:
+            art_dir.mkdir(parents=True, exist_ok=True)
+            for old in art_dir.iterdir():
+                old.unlink(missing_ok=True)
+            path = art_dir / f'{digest}.{netsafe.image_kind(data)}'
+            path.write_bytes(data)
+            url = path.as_uri()
+        except OSError:
+            log.debug('No se pudo escribir la carátula para MPRIS', exc_info=True)
+            url = ''
+        self._mpris_art = (digest, url)
+        return url
+
+    def mpris_state(self) -> dict:
+        has_track = bool(self._current_station or self._current_file or self._current_episode)
+        playing = self._player.is_playing
+        if playing:
+            status = 'Playing'
+        elif has_track and not self._is_radio and self._player.has_media:
+            status = 'Paused'
+        else:
+            status = 'Stopped'
+        length_us = 0
+        if has_track and not self._is_radio:
+            _pos, dur = self._player.get_position()
+            length_us = max(0, dur // 1000)
+        return {
+            'has_track': has_track,
+            'status':    status,
+            'title':     self._title_label.get_text() if has_track else '',
+            'artist':    self._artist_label.get_text() if has_track else '',
+            'album':     self._album_label.get_text() if has_track else '',
+            'length_us': length_us,
+            'art_url':   self._mpris_art_url() if has_track else '',
+            'volume':    self._vol_scale.get_value(),
+            'loop':      'Playlist' if self._play_mode == 'repeat' else 'None',
+            'shuffle':   self._play_mode == 'shuffle',
+            'can_next':  has_track and self._current_episode is None,
+            'can_prev':  has_track and self._current_episode is None,
+            'can_play':  has_track,
+            'can_pause': has_track and not self._is_radio,
+            'can_seek':  has_track and not self._is_radio and length_us > 0,
+        }
+
+    def mpris_position_us(self) -> int:
+        if self._is_radio:
+            return 0
+        pos, _dur = self._player.get_position()
+        return max(0, pos // 1000)
+
+    def mpris_action(self, action: str, *args):
+        if action == 'playpause':
+            self._on_play_pause(None)
+        elif action == 'play':
+            if not self._player.is_playing:
+                self._on_play_pause(None)
+        elif action == 'pause':
+            if self._is_radio:
+                if self._radio_live:
+                    self._stop_radio()
+            elif self._player.is_playing:
+                self._player.toggle_pause()
+        elif action == 'stop':
+            self._on_stop(None)
+        elif action == 'next':
+            self._navigate(+1)
+        elif action == 'previous':
+            self._navigate(-1)
+        elif action in ('seek', 'set_position') and not self._is_radio:
+            pos, dur = self._player.get_position()
+            target_ns = (pos + args[0] * 1000) if action == 'seek' else args[0] * 1000
+            if dur > 0:
+                target_ns = max(0, min(dur, target_ns))
+                self._player.seek(int(target_ns))
+                self._mpris.seeked(int(target_ns) // 1000)
+        elif action == 'volume':
+            self._vol_scale.set_value(args[0])
+        elif action == 'raise':
+            self.present()
+        elif action == 'quit':
+            self.close()
 
     # ── Player signal handlers ─────────────────────────────────────────────────
 
     def _on_metadata(self, _player, title, artist, album):
+        GLib.idle_add(lambda: (self._mpris_update(), False)[1])
         if title:
             self._title_label.set_text(title)
             self._mini_title_label.set_text(title)
@@ -3537,15 +4007,24 @@ class RadioWindow(Adw.ApplicationWindow):
 
     def _on_cover_data(self, _player, data):
         self._current_cover_data = data
+        row = self._current_mp3_row
+        if (row is not None and not self._is_radio and self._current_file == row.path
+                and not row.tags.get('cover_data') and data):
+            # Respaldo cuando mutagen no pudo leerla (o no está instalado):
+            # GStreamer sí la encuentra al reproducir; se guarda en la fila y
+            # en la caché para que la lista la muestre a partir de ahora.
+            row.refresh({**row.tags, 'cover_data': bytes(data)})
+            self._schedule_mp3_cache_save()
         pb = _pixbuf_from_bytes(data, 160)
         if pb:
             self._cover_image.set_from_pixbuf(pb)
             self._mini_cover_image.set_from_pixbuf(pb)
         self._refresh_cover_backgrounds()
+        self._mpris_update()
 
     def _on_spectrum(self, _player, magnitudes):
         self._spectrum_viz.push(magnitudes)
-        self._mini_spectrum_viz.push(magnitudes)
+        self._mini_cover_halo.push(magnitudes)
         self._cover_halo.push(magnitudes)
 
     def _on_eos(self, _player):
@@ -3553,6 +4032,11 @@ class RadioWindow(Adw.ApplicationWindow):
             self._mark_current_episode_listened()
             return
         if self._is_radio:
+            # La emisora cerró el stream: se reintenta y, si no vuelve,
+            # queda lista para reconectar a mano.
+            if not self._try_radio_reconnect():
+                self._radio_live = False
+                self._update_play_buttons(False)
             return
         if self._play_mode == 'shuffle':
             self._navigate_random()
@@ -3598,9 +4082,11 @@ class RadioWindow(Adw.ApplicationWindow):
             i += 1
 
     def _on_state_changed(self, _player, playing):
-        icon = 'm3-pause-symbolic' if playing else 'm3-play-arrow-symbolic'
-        self._play_btn.set_icon_name(icon)
-        self._mini_play_btn.set_icon_name(icon)
+        self._update_play_buttons(playing)
+        self._set_inhibit(playing)
+        self._mpris_update()
+        if playing and self._is_radio and self._radio_playing_since is None:
+            self._radio_playing_since = GLib.get_monotonic_time()
         if playing:
             if not self._is_radio:
                 self._start_position_timer()
@@ -3608,6 +4094,13 @@ class RadioWindow(Adw.ApplicationWindow):
             self._stop_position_timer()
 
     def _on_player_error(self, _player, error_msg):
+        if self._is_radio and self._radio_live:
+            if self._try_radio_reconnect():
+                return
+            # Reintentos agotados: el botón vuelve a "Escuchar en directo"
+            # para poder reconectar con un clic.
+            self._radio_live = False
+            self._update_play_buttons(False)
         dialog = Adw.MessageDialog(
             transient_for=self,
             heading='Error de reproducción',
@@ -3628,11 +4121,15 @@ class RadioWindow(Adw.ApplicationWindow):
             self._position_timer = None
 
     def _update_position(self):
+        self._mpris_update()   # mpris:length se conoce cuando ya ha empezado
         pos, dur = self._player.get_position()
         if dur > 0:
             self._seek_bar.set_value(pos / dur)
             self._pos_label.set_text(_fmt_time(pos))
             self._dur_label.set_text(_fmt_time(dur))
+            self._mini_seek_bar.set_value(pos / dur)
+            self._mini_pos_label.set_text(self._pos_label.get_text())
+            self._mini_dur_label.set_text(self._dur_label.get_text())
             if self._current_episode is not None:
                 self._maybe_save_episode_progress(pos // Gst.SECOND, dur // Gst.SECOND)
         return True
@@ -3685,6 +4182,7 @@ class RadioWindow(Adw.ApplicationWindow):
     def _set_radio_mode(self, is_radio: bool):
         self._live_box.set_visible(is_radio)
         self._progress_box.set_visible(not is_radio)
+        self._mini_progress_box.set_visible(not is_radio)
 
     def _update_meta_chips(self, chips: dict):
         while child := self._meta_box.get_first_child():
@@ -4095,8 +4593,16 @@ class RadioWindow(Adw.ApplicationWindow):
             self._toast_overlay.add_toast(
                 Adw.Toast(title='El nombre y la URL son obligatorios'))
             return
-        station = {'name': name, 'url': url, 'genre': genre,
-                   'bitrate': bitrate, 'description': '', 'favicon': ''}
+        station = netsafe.sanitize_station(
+            {'name': name, 'url': url, 'genre': genre,
+             'bitrate': bitrate, 'description': '', 'favicon': ''})
+        if station is None:
+            self._toast_overlay.add_toast(
+                Adw.Toast(title='La URL tiene que empezar por http:// o https://'))
+            return
+        if station['url'] in self._station_rows:
+            self._toast_overlay.add_toast(Adw.Toast(title='Esa emisora ya está en la lista'))
+            return
         self._add_station_row(station)
         toast = Adw.Toast(title=f'Emisora "{name}" añadida')
         toast.set_timeout(2)
@@ -4150,18 +4656,17 @@ class RadioWindow(Adw.ApplicationWindow):
         if not gfile:
             return
         try:
-            with open(gfile.get_path(), encoding='utf-8') as f:
-                stations = json.load(f)
-            if not isinstance(stations, list):
-                raise ValueError('Formato inválido')
+            path = gfile.get_path()
+            if os.path.getsize(path) > netsafe.MAX_IMPORT_BYTES:
+                raise ValueError('el fichero es demasiado grande')
+            with open(path, encoding='utf-8') as f:
+                stations = netsafe.sanitize_station_list(json.load(f))
         except Exception as e:
             self._toast_overlay.add_toast(Adw.Toast(title=f'Error al importar: {e}'))
             return
         added = 0
         for s in stations:
-            url = s.get('url', '')
-            if not url:
-                continue
+            url = s['url']
             if url not in self._station_rows:
                 self._add_station_row(s)
             self._favorites.add(url)
@@ -4224,7 +4729,7 @@ class RadioWindow(Adw.ApplicationWindow):
                 notif.set_body(body)
             self.get_application().send_notification('aerx-now-playing', notif)
         except Exception:
-            pass
+            log.debug('Error ignorado', exc_info=True)
 
     # ── Preferencias ─────────────────────────────────────────────────────────────
 
@@ -4340,6 +4845,37 @@ class RadioWindow(Adw.ApplicationWindow):
 
     # ── Comprobación de actualizaciones al iniciar ──────────────────────────────
 
+    def _warn_missing_dependencies(self):
+        """Avisa de dependencias que faltan en vez de degradar en silencio:
+        sin mutagen la lista local se queda sin carátulas ni etiquetas, y
+        fue justo lo que pasó al actualizar de Python 3.12 a 3.14 con las
+        dependencias instaladas por pip en ~/.local."""
+        missing = []
+        if not meta_mod.HAS_MUTAGEN:
+            missing.append('python3-mutagen (etiquetas y carátulas de tus archivos)')
+        if not podcasts.HAS_DEFUSEDXML:
+            missing.append('python3-defusedxml (lectura segura de feeds de podcasts)')
+        for dep in missing:
+            log.warning('Falta la dependencia %s', dep)
+        if missing:
+            toast = Adw.Toast(title='Faltan dependencias: ' + ', '.join(
+                d.split(' ')[0] for d in missing))
+            toast.set_timeout(0)
+            toast.set_button_label('Detalles')
+            toast.connect('button-clicked', lambda _t: self._show_missing_deps_dialog(missing))
+            self._toast_overlay.add_toast(toast)
+        return GLib.SOURCE_REMOVE
+
+    def _show_missing_deps_dialog(self, missing: list):
+        pkgs = ' '.join(d.split(' ')[0] for d in missing)
+        dialog = Adw.MessageDialog(
+            transient_for=self, heading='Faltan dependencias',
+            body='Algunas funciones están desactivadas porque faltan estos paquetes:\n\n• '
+                 + '\n• '.join(missing)
+                 + f'\n\nInstálalos con:\nsudo apt install {pkgs}')
+        dialog.add_response('ok', 'Aceptar')
+        dialog.present()
+
     def _check_updates_silently(self):
         update_check.check_latest(
             APP_VERSION,
@@ -4351,8 +4887,12 @@ class RadioWindow(Adw.ApplicationWindow):
             toast = Adw.Toast(title=f"Hay una nueva versión disponible: v{info['version']}")
             toast.set_button_label('Descargar')
             toast.set_timeout(0)
+            # En Flatpak no sirve el .deb: se abre la página de la release.
+            url = info.get('page_url') if IS_FLATPAK else info.get('download_url')
+            if not netsafe.is_trusted_release_url(url, update_check.GITHUB_REPO):
+                url = update_check.RELEASES_PAGE_URL
             toast.connect('button-clicked',
-                          lambda _t: Gtk.show_uri(self, info['download_url'], Gdk.CURRENT_TIME))
+                          lambda _t: Gtk.show_uri(self, url, Gdk.CURRENT_TIME))
             self._toast_overlay.add_toast(toast)
         return GLib.SOURCE_REMOVE
 
@@ -4368,12 +4908,14 @@ class RadioWindow(Adw.ApplicationWindow):
 
         if update_info and update_info.get('is_newer'):
             update_label = f"⬇ Descargar la nueva versión v{update_info['version']}"
-            update_uri = update_info['download_url']
+            update_uri = update_info['page_url'] if IS_FLATPAK else update_info['download_url']
         elif update_info:
             update_label = f'Buscar actualizaciones (tienes la última versión, v{APP_VERSION})'
             update_uri = update_info['page_url']
         else:
             update_label = 'Buscar actualizaciones'
+            update_uri = update_check.RELEASES_PAGE_URL
+        if not netsafe.is_trusted_release_url(update_uri, update_check.GITHUB_REPO):
             update_uri = update_check.RELEASES_PAGE_URL
 
         if hasattr(Adw, 'AboutDialog'):
@@ -4419,22 +4961,19 @@ class RadioApp(Adw.Application):
         self.connect('activate', self._on_activate)
 
     def _on_activate(self, app):
-        import os as _os, shutil as _sh, hashlib as _hl
-        _base = _os.path.dirname(_os.path.abspath(__file__))
-        _src = _os.path.join(_base, 'data', 'icons', 'hicolor', '256x256', 'apps', 'aerx-player.png')
-        if _os.path.exists(_src):
-            _dest_dir = _os.path.join(_os.path.expanduser('~'),
-                                      '.local', 'share', 'icons', 'hicolor', '256x256', 'apps')
-            _os.makedirs(_dest_dir, exist_ok=True)
-            _dst = _os.path.join(_dest_dir, 'aerx-player.png')
-            _md5 = lambda p: _hl.md5(open(p, 'rb').read()).hexdigest()
-            if not _os.path.exists(_dst) or _md5(_src) != _md5(_dst):
-                _sh.copy(_src, _dst)   # copy sin copiar mtime → GTK invalida caché
-        win = RadioWindow(app)
+        # Los iconos los instalan install.sh, el .deb o el Flatpak; la app ya
+        # no escribe en ~/.local/share/icons en cada arranque.
+        # Si ya está abierta (p. ej. al pulsar otra vez el lanzador), se trae
+        # al frente la ventana existente en vez de crear una segunda.
+        win = self.get_active_window() or RadioWindow(app)
         win.present()
 
 
 def main():
+    # AERX_DEBUG=1 muestra también los errores que la app recupera sola.
+    logging.basicConfig(
+        level=logging.DEBUG if os.environ.get('AERX_DEBUG') else logging.WARNING,
+        format='%(asctime)s %(levelname)s %(name)s: %(message)s')
     app = RadioApp()
     sys.exit(app.run(sys.argv))
 

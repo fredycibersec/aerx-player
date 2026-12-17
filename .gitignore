@@ -24,3 +24,13 @@ Thumbs.db
 
 # Config generated at runtime
 *.log
+
+# Flatpak (compilación local)
+.flatpak-builder/
+build-dir/
+repo/
+*.flatpak
+
+# Tests
+.pytest_cache/
+.ruff_cache/

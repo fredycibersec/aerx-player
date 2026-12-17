@@ -4,6 +4,8 @@ import gi
 gi.require_version('Gst', '1.0')
 from gi.repository import Gst, GLib, GObject
 
+import netsafe
+
 Gst.init(None)
 
 
@@ -72,6 +74,13 @@ class Player(GObject.Object):
     # ── Public API ────────────────────────────────────────────────────────────
 
     def play(self, uri: str):
+        # GStreamer abre casi cualquier esquema (smb://, sftp://, dvb://…):
+        # solo se le pasan streams http(s) y ficheros locales file://.
+        if not netsafe.is_playable_uri(uri):
+            self.stop()
+            GLib.idle_add(self.emit, 'error', 'Dirección no permitida: solo se reproducen '
+                                              'URLs http/https y archivos locales.')
+            return
         self._pipeline.set_state(Gst.State.NULL)
         self._pipeline.set_property('uri', uri)
         self._pipeline.set_property('volume', self._volume)
@@ -94,6 +103,12 @@ class Player(GObject.Object):
     @property
     def is_playing(self) -> bool:
         return self._playing
+
+    @property
+    def has_media(self) -> bool:
+        """True si hay algo cargado (reproduciendo o en pausa), no detenido."""
+        _ret, state, _pending = self._pipeline.get_state(0)
+        return state in (Gst.State.PAUSED, Gst.State.PLAYING)
 
     def set_volume(self, vol: float):
         self._volume = max(0.0, min(1.0, vol))

@@ -1,6 +1,7 @@
 """Radio Browser API client – fetches online stations by country/tag."""
 
 import threading
+import netsafe
 import json
 from typing import Callable, Optional
 
@@ -22,10 +23,12 @@ try:
         return b''.join(chunks)
 
     def _get_json(url, **kw):
+        netsafe.require_remote(url)
         r = _SESSION.get(url, timeout=10, stream=True, **kw)
         r.raise_for_status()
         return json.loads(_read_capped(r))
     def _get_raw(url):
+        netsafe.require_remote(url)
         r = _SESSION.get(url, timeout=8, stream=True)
         r.raise_for_status()
         ct = r.headers.get('Content-Type', '')
@@ -33,8 +36,10 @@ try:
             raise ValueError(f"URL returned {ct}, not an image")
         return _read_capped(r)
 except ImportError:
-    import urllib.request, urllib.parse
+    import urllib.request
+    import urllib.parse
     def _get_json(url, params=None, **_kw):
+        netsafe.require_remote(url)
         if params:
             url += '?' + urllib.parse.urlencode(params)
         with urllib.request.urlopen(url, timeout=10) as r:
@@ -43,10 +48,11 @@ except ImportError:
                 raise ValueError(f'respuesta demasiado grande (> {_MAX_BYTES} bytes)')
             return json.loads(raw)
     def _get_raw(url):
+        netsafe.require_remote(url)
         with urllib.request.urlopen(url, timeout=8) as r:
             ct = r.headers.get('Content-Type', '')
             if 'text/html' in ct:
-                raise ValueError(f"URL returned HTML, not an image")
+                raise ValueError("URL returned HTML, not an image")
             raw = r.read(_MAX_BYTES + 1)
             if len(raw) > _MAX_BYTES:
                 raise ValueError(f'respuesta demasiado grande (> {_MAX_BYTES} bytes)')

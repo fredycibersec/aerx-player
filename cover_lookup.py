@@ -4,11 +4,15 @@ Primary source: MusicBrainz (recording search) + Cover Art Archive (front cover)
 Fallback: iTunes Search API, used when MusicBrainz has no match or no cover.
 """
 
+import logging
 import json
+import netsafe
 import re
 import threading
 import urllib.parse
 from typing import Callable, Optional
+
+log = logging.getLogger('aerx.cover_lookup')
 
 _USER_AGENT = 'AERxPlayer/0.9-beta (+https://github.com/fredycibersec/aerx-player)'
 
@@ -32,11 +36,13 @@ try:
         return b''.join(chunks)
 
     def _get_json(url, params=None):
+        netsafe.require_remote(url)
         r = _SESSION.get(url, params=params, timeout=10, stream=True)
         r.raise_for_status()
         return json.loads(_read_capped(r))
 
     def _get_raw(url):
+        netsafe.require_remote(url)
         r = _SESSION.get(url, timeout=10, stream=True)
         r.raise_for_status()
         ct = r.headers.get('Content-Type', '')
@@ -47,6 +53,7 @@ except ImportError:
     import urllib.request
 
     def _get_json(url, params=None):
+        netsafe.require_remote(url)
         if params:
             url += '?' + urllib.parse.urlencode(params)
         req = urllib.request.Request(url, headers={'User-Agent': _USER_AGENT})
@@ -57,6 +64,7 @@ except ImportError:
             return json.loads(raw)
 
     def _get_raw(url):
+        netsafe.require_remote(url)
         req = urllib.request.Request(url, headers={'User-Agent': _USER_AGENT})
         with urllib.request.urlopen(req, timeout=10) as r:
             ct = r.headers.get('Content-Type', '')

@@ -1,16 +1,17 @@
 """Read/write MP3/audio file metadata and extract/embed cover art."""
 
-import io
+import logging
+import base64
 import os
 from pathlib import Path
 from typing import Optional
 
+log = logging.getLogger('aerx.metadata')
+
 try:
-    from mutagen.mp3 import MP3
     from mutagen.id3 import ID3, APIC, TIT2, TPE1, TALB, TRCK, ID3NoHeaderError, error as ID3Error
     from mutagen.flac import FLAC, Picture
     from mutagen.mp4 import MP4, MP4Cover
-    from mutagen.ogg import OggFileType
     from mutagen import File as MutagenFile
     HAS_MUTAGEN = True
 except ImportError:
@@ -49,35 +50,83 @@ def read_tags(path: str) -> dict:
         result['track']  = _tag('tracknumber')
 
     except Exception:
-        pass
+        log.debug('Error ignorado', exc_info=True)
 
     # Cover art – reload without easy tags for raw access
     try:
         raw = MutagenFile(path)
-        if raw is None:
-            return result
-
-        # MP3 ID3
-        if hasattr(raw, 'tags') and raw.tags:
-            for key in raw.tags.keys():
-                if key.startswith('APIC'):
-                    result['cover_data'] = raw.tags[key].data
-                    break
-
-        # FLAC
-        if hasattr(raw, 'pictures') and raw.pictures:
-            result['cover_data'] = raw.pictures[0].data
-
-        # MP4/AAC
-        if hasattr(raw, 'tags') and raw.tags and 'covr' in raw.tags:
-            covers = raw.tags['covr']
-            if covers:
-                result['cover_data'] = bytes(covers[0])
-
+        if raw is not None:
+            result['cover_data'] = _extract_cover(raw)
     except Exception:
-        pass
+        log.debug('Error ignorado', exc_info=True)
 
     return result
+
+
+_FRONT_COVER = 3  # tipo de imagen "Cover (front)" en ID3/FLAC
+
+
+def _pick_front(pictures):
+    """De una lista de (tipo, datos), la portada frontal si la hay; si no, la primera."""
+    pictures = [(t, d) for t, d in pictures if d]
+    if not pictures:
+        return None
+    for ptype, data in pictures:
+        if ptype == _FRONT_COVER:
+            return bytes(data)
+    return bytes(pictures[0][1])
+
+
+def _extract_cover(raw) -> Optional[bytes]:
+    tags = getattr(raw, 'tags', None)
+
+    # FLAC (bloques PICTURE nativos)
+    if getattr(raw, 'pictures', None):
+        cover = _pick_front((p.type, p.data) for p in raw.pictures)
+        if cover:
+            return cover
+
+    if not tags:
+        return None
+
+    # ID3 (MP3, y también WAV/AIFF con ID3) — puede haber varios APIC
+    # (portada, contraportada, artista…): se prefiere la frontal.
+    try:
+        apics = tags.getall('APIC')
+    except AttributeError:
+        apics = []
+    if apics:
+        cover = _pick_front((a.type, a.data) for a in apics)
+        if cover:
+            return cover
+
+    # MP4/AAC
+    try:
+        covers = tags['covr'] if 'covr' in tags else None
+    except Exception:
+        covers = None
+    if covers:
+        return bytes(covers[0])
+
+    # Ogg Vorbis/Opus (y FLAC en Ogg): la carátula va en el comentario
+    # METADATA_BLOCK_PICTURE, un bloque PICTURE de FLAC en base64.
+    try:
+        blocks = tags.get('metadata_block_picture') or []
+    except Exception:
+        blocks = []
+    if blocks:
+        pictures = []
+        for b64 in blocks:
+            try:
+                pic = Picture(base64.b64decode(b64))
+                pictures.append((pic.type, pic.data))
+            except Exception:
+                continue
+        cover = _pick_front(pictures)
+        if cover:
+            return cover
+
+    return None
 
 
 def _normalize_track(track) -> str:

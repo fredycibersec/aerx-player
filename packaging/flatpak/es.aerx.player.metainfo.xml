@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>es.aerx.player</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>ÆRx Player</name>
+  <summary>Radio, podcasts y música local</summary>
+  <developer id="io.github.fredycibersec">
+    <name>SaruMan</name>
+  </developer>
+  <description>
+    <p>
+      Escucha emisoras de radio en directo, sigue tus podcasts y reproduce tus
+      archivos de audio con una interfaz Material Design 3 integrada en GNOME.
+    </p>
+    <ul>
+      <li>Más de 20 emisoras españolas preconfiguradas y búsqueda en Radio Browser</li>
+      <li>Podcasts: búsqueda, suscripción por RSS y descarga de episodios</li>
+      <li>Música local (MP3, FLAC, OGG, Opus, M4A, WAV) con edición de etiquetas y carátulas</li>
+      <li>Visualizador de espectro con varios estilos y modo mini-reproductor</li>
+      <li>Teclas multimedia y controles del escritorio (MPRIS)</li>
+      <li>22 esquemas de color</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">es.aerx.player.desktop</launchable>
+  <url type="homepage">https://github.com/fredycibersec/aerx-player</url>
+  <url type="bugtracker">https://github.com/fredycibersec/aerx-player/issues</url>
+  <url type="donation">https://ko-fi.com/saruman_dev</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/fredycibersec/aerx-player/main/assets/screenshots/inicio.png</image>
+      <caption>Inicio con las emisoras destacadas</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/fredycibersec/aerx-player/main/assets/screenshots/radio.png</image>
+      <caption>Reproduciendo radio</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/fredycibersec/aerx-player/main/assets/screenshots/musica-local.png</image>
+      <caption>Música local</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/fredycibersec/aerx-player/main/assets/screenshots/mini.png</image>
+      <caption>Mini-reproductor</caption>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <branding>
+    <color type="primary" scheme_preference="light">#a9c7ff</color>
+    <color type="primary" scheme_preference="dark">#1b2a4a</color>
+  </branding>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+  <releases>
+    <release version="1.1" date="2026-12-17">
+      <description>
+        <ul>
+          <li>Paquete Flatpak</li>
+          <li>Teclas multimedia y controles del escritorio (MPRIS)</li>
+          <li>Mini-reproductor con anillo alrededor de la carátula y barra de progreso</li>
+          <li>Radio: detener y reconectar en vez de pausar, y reconexión automática si se corta</li>
+          <li>Carátulas de Ogg/Opus y recuperación de las que faltaban en la lista local</li>
+          <li>Recuerda la última emisora o pista y el modo mini</li>
+          <li>Mejoras de seguridad: solo URLs http/https, validación de favoritos importados y de imágenes</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.01" date="2026-09-23"/>
+    <release version="1.0" date="2026-09-21"/>
+  </releases>
+</component>

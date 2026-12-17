@@ -4,18 +4,21 @@ el callback se llama tal cual desde el hilo worker — quien toca widgets
 GTK debe envolverlo en GLib.idle_add por su cuenta."""
 
 import json
+import netsafe
 import os
 import threading
 from typing import Callable, Optional
 
 try:
     from defusedxml import ElementTree as ET
+    HAS_DEFUSEDXML = True
 except ImportError:
     # defusedxml es recomendable (protege contra entidades XML maliciosas en
     # un feed RSS), pero no es estrictamente necesario en Python 3.10+ (expat
     # moderno ya mitiga la expansión de entidades) — se degrada con gracia
     # igual que el resto de dependencias opcionales del proyecto.
     import xml.etree.ElementTree as ET
+    HAS_DEFUSEDXML = False
 
 # Topes generosos: evitan que una API/feed/servidor de audio comprometido (o
 # uno que simplemente mienta en Content-Length) agote memoria o disco.
@@ -38,17 +41,20 @@ try:
         return b''.join(chunks)
 
     def _get_json(url, params=None):
+        netsafe.require_remote(url)
         r = _SESSION.get(url, params=params, timeout=10, stream=True)
         r.raise_for_status()
         return json.loads(_read_capped(r))
 
     def _get_text(url):
+        netsafe.require_remote(url)
         r = _SESSION.get(url, timeout=15, stream=True)
         r.raise_for_status()
         raw = _read_capped(r)
         return raw.decode(r.encoding or r.apparent_encoding or 'utf-8', errors='replace')
 
     def _stream_download(url, dest_path, progress_cb, cancel_event):
+        netsafe.require_remote(url)
         with _SESSION.get(url, stream=True, timeout=20) as r:
             r.raise_for_status()
             total = int(r.headers.get('Content-Length', 0))
@@ -66,9 +72,11 @@ try:
                     if progress_cb:
                         progress_cb(done, total)
 except ImportError:
-    import urllib.request, urllib.parse
+    import urllib.request
+    import urllib.parse
 
     def _get_json(url, params=None):
+        netsafe.require_remote(url)
         if params:
             url += '?' + urllib.parse.urlencode(params)
         req = urllib.request.Request(url, headers={'User-Agent': 'AERxPlayer/0.9-beta'})
@@ -79,6 +87,7 @@ except ImportError:
             return json.loads(raw)
 
     def _get_text(url):
+        netsafe.require_remote(url)
         req = urllib.request.Request(url, headers={'User-Agent': 'AERxPlayer/0.9-beta'})
         with urllib.request.urlopen(req, timeout=15) as r:
             raw = r.read(_MAX_BYTES + 1)
@@ -87,6 +96,7 @@ except ImportError:
             return raw.decode('utf-8', errors='replace')
 
     def _stream_download(url, dest_path, progress_cb, cancel_event):
+        netsafe.require_remote(url)
         req = urllib.request.Request(url, headers={'User-Agent': 'AERxPlayer/0.9-beta'})
         with urllib.request.urlopen(req, timeout=20) as r:
             total = int(r.headers.get('Content-Length', 0))
@@ -184,6 +194,8 @@ def fetch_episodes(feed_url: str, callback: Callable, limit: int = 100):
                 img = channel.find('image/url')
                 if img is not None and img.text:
                     show_image = img.text.strip()
+            if not netsafe.is_remote_url(show_image):
+                show_image = ''
 
             show_meta = {
                 'name':        _tag(channel, 'title'),
@@ -195,8 +207,10 @@ def fetch_episodes(feed_url: str, callback: Callable, limit: int = 100):
             episodes = []
             for item in channel.findall('item')[:limit]:
                 enclosure = item.find('enclosure')
-                audio_url = enclosure.get('url', '') if enclosure is not None else ''
-                if not audio_url:
+                audio_url = (enclosure.get('url', '') if enclosure is not None else '').strip()
+                # Solo http(s): un feed manipulado no puede apuntar el
+                # reproductor o la descarga a file://, smb://, etc.
+                if not netsafe.is_remote_url(audio_url):
                     continue
 
                 guid_el = item.find('guid')
@@ -206,7 +220,7 @@ def fetch_episodes(feed_url: str, callback: Callable, limit: int = 100):
                 ep_img_el = item.find(f'{_ITUNES_NS}image')
                 if ep_img_el is not None:
                     ep_image = ep_img_el.get('href', '')
-                if not ep_image:
+                if not netsafe.is_remote_url(ep_image):
                     ep_image = show_image
 
                 summary = _tag(item, f'{_ITUNES_NS}summary') or _tag(item, 'description')
