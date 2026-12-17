@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - 'v*'
+  # Prueba manual: compila los paquetes sin publicar la release.
+  workflow_dispatch:
 
 # Por defecto, solo lectura; cada job pide lo que necesita.
 permissions:
@@ -38,10 +40,9 @@ jobs:
 
   flatpak:
     needs: tests
+    # Directamente en el runner: la imagen flatpak-github-actions:gnome-51
+    # falla al actualizar su SDK ("Invalid cross-device link" en overlayfs).
     runs-on: ubuntu-24.04
-    container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
-      options: --privileged
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,13 +53,21 @@ jobs:
         id: name
         run: echo "bundle=aerx-player_${GITHUB_REF_NAME#v}.flatpak" >> "$GITHUB_OUTPUT"
 
+      - name: Instalar flatpak-builder
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder
+          # Ubuntu 24.04 restringe los user namespaces que usa bubblewrap.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
       - name: Build .flatpak
-        uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3 # v6.8
-        with:
-          manifest-path: packaging/flatpak/es.aerx.player.yml
-          bundle: ${{ steps.name.outputs.bundle }}
-          cache-key: flatpak-builder-${{ github.sha }}
-          upload-artifact: false
+        run: |
+          flatpak-builder --user --force-clean --disable-rofiles-fuse \
+            --install-deps-from=flathub --repo=repo build-dir \
+            packaging/flatpak/es.aerx.player.yml
+          flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+            repo "${{ steps.name.outputs.bundle }}" es.aerx.player
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -68,6 +77,7 @@ jobs:
 
   release:
     needs: [deb, flatpak]
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     permissions:
       contents: write        # crear la release
