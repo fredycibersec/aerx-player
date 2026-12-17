@@ -25,10 +25,9 @@ jobs:
           persist-credentials: false
 
       - name: Build .deb
-        env:
-          PKG_VERSION: ${{ github.ref_name }}
         run: |
-          export PKG_VERSION="${PKG_VERSION#v}"
+          # Versión del tag (v1.2 → 1.2); en la prueba manual, la de build-deb.sh.
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then export PKG_VERSION="${GITHUB_REF_NAME#v}"; fi
           sudo apt-get install -y dpkg-dev
           bash build-deb.sh
 
@@ -51,19 +50,24 @@ jobs:
 
       - name: Nombre del bundle
         id: name
-        run: echo "bundle=aerx-player_${GITHUB_REF_NAME#v}.flatpak" >> "$GITHUB_OUTPUT"
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF_NAME#v}"; else v=dev; fi
+          echo "bundle=aerx-player_${v}.flatpak" >> "$GITHUB_OUTPUT"
 
       - name: Instalar flatpak-builder
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder
+          sudo apt-get install -y --no-install-recommends flatpak
           # Ubuntu 24.04 restringe los user namespaces que usa bubblewrap.
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          # El de Flathub: el flatpak-builder de Ubuntu 24.04 trae un
+          # appstreamcli antiguo que falla al componer los metadatos.
+          flatpak install --user -y --noninteractive flathub org.flatpak.Builder
 
       - name: Build .flatpak
         run: |
-          flatpak-builder --user --force-clean --disable-rofiles-fuse \
+          flatpak run org.flatpak.Builder --user --force-clean --disable-rofiles-fuse \
             --install-deps-from=flathub --repo=repo build-dir \
             packaging/flatpak/es.aerx.player.yml
           flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
