@@ -19,6 +19,8 @@
 
 <p align="center"><strong>Radio y Audio, sin fronteras.</strong></p>
 
+<p align="center"><a href="https://fredycibersec.github.io/aerx-player/"><strong>Web y descargas</strong></a></p>
+
 **ÆRx Player** es una aplicación de escritorio para **distribuciones basadas en Debian/Ubuntu** (Ubuntu 22.04+, Linux Mint 21+, Debian 12+) y, mediante **Flatpak**, para cualquier distribución Linux, que permite escuchar emisoras de radio españolas en directo, seguir podcasts y reproducir archivos de audio locales, con una interfaz Material Design 3 integrada en el escritorio GNOME/Adwaita.
 
 > Anteriormente publicada como **RadioES**, el proyecto se relanza bajo la marca **ÆRx Player** junto con un rediseño Material Design 3 y soporte de podcasts.
@@ -217,6 +219,7 @@ aerx-player/
 ├── mpris.py             # Teclas multimedia y controles del escritorio (MPRIS)
 ├── tests/               # Tests (pytest) y ficheros de audio de prueba
 ├── packaging/flatpak/   # Manifiesto Flatpak y metadatos AppStream
+├── site/                # Web del proyecto (GitHub Pages)
 ├── bin/aerx              # Lanzador de shell
 ├── assets/branding/      # Logo, símbolo e icono de marca (SVG)
 ├── data/

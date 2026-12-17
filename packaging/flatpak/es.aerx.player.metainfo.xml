@@ -23,7 +23,8 @@
     </ul>
   </description>
   <launchable type="desktop-id">es.aerx.player.desktop</launchable>
-  <url type="homepage">https://github.com/fredycibersec/aerx-player</url>
+  <url type="homepage">https://fredycibersec.github.io/aerx-player/</url>
+  <url type="vcs-browser">https://github.com/fredycibersec/aerx-player</url>
   <url type="bugtracker">https://github.com/fredycibersec/aerx-player/issues</url>
   <url type="donation">https://ko-fi.com/saruman_dev</url>
   <screenshots>

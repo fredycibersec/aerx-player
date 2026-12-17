@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ÆRx Player — Radio, podcasts y tu música en Linux</title>
+  <meta name="description" content="Reproductor libre para Linux: emisoras de radio en directo, podcasts y tus archivos de audio, con una interfaz integrada en GNOME. Descárgalo en .deb o Flatpak.">
+  <meta name="theme-color" content="#131522">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; connect-src https://api.github.com; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta property="og:title" content="ÆRx Player">
+  <meta property="og:description" content="Radio, podcasts y tu música en un solo reproductor para Linux.">
+  <meta property="og:image" content="https://fredycibersec.github.io/aerx-player/screenshots/radio.png">
+  <link rel="icon" href="branding/aerx-player-icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#descargar">Ir a la descarga</a>
+
+  <header class="top">
+    <a class="brand" href="#" aria-label="ÆRx Player, inicio">
+      <img src="branding/aerx-player-symbol.svg" alt="" width="30" height="30">
+      <span>ÆRx Player</span>
+    </a>
+    <nav aria-label="Secciones">
+      <a href="#capturas">Capturas</a>
+      <a href="#funciones">Funciones</a>
+      <a href="#instalar">Instalar</a>
+      <a href="https://github.com/fredycibersec/aerx-player">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="descargar" aria-labelledby="hero-title">
+      <canvas class="scope" aria-hidden="true"></canvas>
+      <div class="hero-text">
+        <p class="onair"><span class="dot" aria-hidden="true"></span>Software libre para Linux</p>
+        <h1 id="hero-title">Radio, podcasts y tu música. Un solo reproductor.</h1>
+        <p class="lede">
+          Escucha emisoras en directo, sigue tus podcasts y reproduce tus archivos
+          con carátulas, en una aplicación que se integra con tu escritorio GNOME.
+        </p>
+        <div class="downloads">
+          <a class="btn primary" data-asset="deb" href="https://github.com/fredycibersec/aerx-player/releases/latest">
+            <span class="btn-title">Descargar .deb</span>
+            <span class="btn-sub">Ubuntu, Debian y Mint</span>
+          </a>
+          <a class="btn" data-asset="flatpak" href="https://github.com/fredycibersec/aerx-player/releases/latest">
+            <span class="btn-title">Descargar Flatpak</span>
+            <span class="btn-sub">Cualquier distribución</span>
+          </a>
+        </div>
+        <p class="release-meta">
+          <span data-version>Última versión</span>, licencia GPL-3.0.
+          <a href="https://github.com/fredycibersec/aerx-player/releases">Todas las versiones</a>
+        </p>
+      </div>
+      <figure class="hero-shot">
+        <img src="screenshots/radio.png" width="1074" height="836"
+             alt="ÆRx Player reproduciendo Café del Mar Radio: carátula con el anillo de espectro alrededor, título de la canción y osciloscopio">
+      </figure>
+    </section>
+
+    <section class="gallery" id="capturas" aria-labelledby="gallery-title">
+      <h2 id="gallery-title">Así se ve</h2>
+      <div class="tabs" role="tablist" aria-label="Capturas">
+        <button role="tab" id="tab-local" aria-controls="shot" aria-selected="true"
+                data-src="screenshots/lista-local.png" data-w="1074" data-h="836"
+                data-caption="Tu música, con la carátula de cada archivo y edición de etiquetas.">Música local</button>
+        <button role="tab" id="tab-radio" aria-controls="shot" aria-selected="false" tabindex="-1"
+                data-src="screenshots/radio.png" data-w="1074" data-h="836"
+                data-caption="Radio en directo: el título de la canción llega de la emisora y el osciloscopio sigue la música.">Radio</button>
+        <button role="tab" id="tab-now" aria-controls="shot" aria-selected="false" tabindex="-1"
+                data-src="screenshots/musica-local.png" data-w="1074" data-h="836"
+                data-caption="Al ocultar la lista, la carátula llena el fondo.">Reproduciendo</button>
+        <button role="tab" id="tab-mini" aria-controls="shot" aria-selected="false" tabindex="-1"
+                data-src="screenshots/mini.png" data-w="396" data-h="576"
+                data-caption="El mini-reproductor ocupa poco y no estorba mientras trabajas.">Mini</button>
+        <button role="tab" id="tab-home" aria-controls="shot" aria-selected="false" tabindex="-1"
+                data-src="screenshots/inicio.png" data-w="1074" data-h="836"
+                data-caption="La pantalla de inicio con tus emisoras destacadas.">Inicio</button>
+      </div>
+      <figure class="stage" id="shot" role="tabpanel" aria-labelledby="tab-local">
+        <img src="screenshots/lista-local.png" width="1074" height="836" alt="" loading="lazy">
+        <figcaption>Tu música, con la carátula de cada archivo y edición de etiquetas.</figcaption>
+      </figure>
+    </section>
+
+    <section class="features" id="funciones" aria-labelledby="features-title">
+      <h2 id="features-title">Qué puedes hacer</h2>
+      <div class="feature-grid">
+        <div class="group">
+          <h3>Radio</h3>
+          <ul>
+            <li>Más de 20 emisoras españolas listas para escuchar.</li>
+            <li>Busca entre miles de emisoras de todo el mundo en Radio Browser.</li>
+            <li>Si la emisión se corta, vuelve a conectar sola.</li>
+            <li>Añade tus propias emisoras y exporta tus favoritas.</li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>Podcasts</h3>
+          <ul>
+            <li>Busca programas y suscríbete por RSS.</li>
+            <li>Descarga episodios para escucharlos sin conexión.</li>
+            <li>Retoma cada episodio donde lo dejaste.</li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>Tu música</h3>
+          <ul>
+            <li>MP3, FLAC, OGG, Opus, M4A, AAC y WAV.</li>
+            <li>Carátulas en la lista y búsqueda automática de las que faltan.</li>
+            <li>Edita título, artista, álbum y carátula.</li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>En tu escritorio</h3>
+          <ul>
+            <li>Teclas multimedia y controles en el panel y la pantalla de bloqueo.</li>
+            <li>Mini-reproductor y temporizador para dormir.</li>
+            <li>Nueve estilos de visualizador y 22 esquemas de color.</li>
+            <li>Recuerda la última emisora o canción al volver a abrir.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="install" id="instalar" aria-labelledby="install-title">
+      <h2 id="install-title">Instalar</h2>
+      <div class="tabs" role="tablist" aria-label="Formato de instalación">
+        <button role="tab" id="itab-deb" aria-controls="ipanel-deb" aria-selected="true">.deb</button>
+        <button role="tab" id="itab-flatpak" aria-controls="ipanel-flatpak" aria-selected="false" tabindex="-1">Flatpak</button>
+        <button role="tab" id="itab-src" aria-controls="ipanel-src" aria-selected="false" tabindex="-1">Código fuente</button>
+      </div>
+
+      <div class="panel" id="ipanel-deb" role="tabpanel" aria-labelledby="itab-deb">
+        <ol class="steps">
+          <li><p>Descarga <a data-asset="deb" href="https://github.com/fredycibersec/aerx-player/releases/latest"><span data-asset-name="deb">el paquete .deb</span></a>.</p></li>
+          <li><p>Instálalo desde la carpeta de descargas. Las dependencias se instalan solas.</p>
+            <pre><code data-cmd="deb">sudo apt install ./aerx-player_*_all.deb</code><button class="copy" type="button">Copiar</button></pre></li>
+          <li><p>Abre <strong>ÆRx Player</strong> desde el lanzador de aplicaciones.</p></li>
+        </ol>
+        <p class="note">Para Ubuntu 22.04 o posterior, Linux Mint 21 o posterior y Debian 12 o posterior.</p>
+      </div>
+
+      <div class="panel" id="ipanel-flatpak" role="tabpanel" aria-labelledby="itab-flatpak" hidden>
+        <ol class="steps">
+          <li><p>Descarga <a data-asset="flatpak" href="https://github.com/fredycibersec/aerx-player/releases/latest"><span data-asset-name="flatpak">el paquete Flatpak</span></a>.</p></li>
+          <li><p>Si no tienes Flathub configurado, añádelo. Hace falta para el runtime de GNOME.</p>
+            <pre><code>flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo</code><button class="copy" type="button">Copiar</button></pre></li>
+          <li><p>Instálalo y ábrelo.</p>
+            <pre><code data-cmd="flatpak">flatpak install --user ./aerx-player_*.flatpak
+flatpak run es.aerx.player</code><button class="copy" type="button">Copiar</button></pre></li>
+        </ol>
+        <p class="note">La versión Flatpak se ejecuta aislada: solo accede a la red, al audio y a tu carpeta de Música.</p>
+      </div>
+
+      <div class="panel" id="ipanel-src" role="tabpanel" aria-labelledby="itab-src" hidden>
+        <ol class="steps">
+          <li><p>Instala las dependencias.</p>
+            <pre><code>sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1 \
+  gir1.2-gstreamer-1.0 gir1.2-gst-plugins-base-1.0 gstreamer1.0-plugins-good \
+  gstreamer1.0-plugins-bad gstreamer1.0-libav \
+  python3-mutagen python3-requests python3-defusedxml fonts-inter</code><button class="copy" type="button">Copiar</button></pre></li>
+          <li><p>Descarga el código y ejecútalo.</p>
+            <pre><code>git clone https://github.com/fredycibersec/aerx-player.git
+cd aerx-player
+python3 main.py</code><button class="copy" type="button">Copiar</button></pre></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="trust" aria-labelledby="trust-title">
+      <h2 id="trust-title">Comprueba lo que descargas</h2>
+      <div class="trust-cols">
+        <div>
+          <p>
+            Cada versión se compila en GitHub Actions a partir del código publicado,
+            con sumas SHA-256 y una atestación firmada que demuestra de dónde sale.
+          </p>
+          <pre><code>sha256sum -c SHA256SUMS --ignore-missing
+gh attestation verify aerx-player_*.flatpak --repo fredycibersec/aerx-player</code><button class="copy" type="button">Copiar</button></pre>
+        </div>
+        <ul class="facts">
+          <li>Sin cuentas, sin publicidad y sin seguimiento.</li>
+          <li>Solo abre direcciones http y https: un feed o una lista de emisoras no puede leer tus archivos.</li>
+          <li>Código abierto bajo GPL-3.0. Los fallos de seguridad se reportan en privado según la <a href="https://github.com/fredycibersec/aerx-player/blob/main/SECURITY.md">política de seguridad</a>.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-brand">
+      <img src="branding/aerx-player-symbol.svg" alt="" width="24" height="24">
+      <p>ÆRx Player, hecho por SaruMan.</p>
+    </div>
+    <nav aria-label="Enlaces">
+      <a href="https://github.com/fredycibersec/aerx-player">Código en GitHub</a>
+      <a href="https://github.com/fredycibersec/aerx-player/issues">Reportar un fallo</a>
+      <a href="https://ko-fi.com/saruman_dev">Invitar a un café</a>
+    </nav>
+  </footer>
+</body>
+</html>
