@@ -13,6 +13,26 @@ function startScope() {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   let w = 0, h = 0, dpr = 1, raf = 0, visible = true;
 
+  // Puntero "pegajoso": cerca de la línea, esta se deja atraer un poco hacia
+  // él y lo sigue con algo de retraso; al alejarse vuelve a su sitio con
+  // suavidad. El tirón se limita para que sea un gesto, no un arrastre.
+  const STICK = { radius: 70, reach: 120, pull: 0.45, max: 28 };
+  const hover = { x: 0, y: 0, tx: 0, ty: 0, k: 0, target: 0 };
+
+  function onPointer(e) {
+    const r = canvas.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    // Solo cuenta si el puntero está sobre la franja (con un margen vertical).
+    const near = x >= 0 && x <= r.width && y >= -STICK.radius && y <= r.height + STICK.radius;
+    hover.target = near ? 1 : 0;
+    if (near) {
+      if (hover.k < 0.02) { hover.x = x; hover.y = y; }   // entra: sin "salto" desde lejos
+      hover.tx = x; hover.ty = y;
+    }
+  }
+  window.addEventListener('pointermove', onPointer, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { hover.target = 0; });
+
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     w = canvas.clientWidth; h = canvas.clientHeight;
@@ -45,14 +65,32 @@ function startScope() {
     const g = gradient();
     const steps = Math.max(120, Math.round(w / 6));
 
+    // El punto de enganche persigue al puntero con retraso (la "pegajosidad")
+    // y la intensidad entra y sale despacio.
+    hover.x += (hover.tx - hover.x) * 0.12;
+    hover.y += (hover.ty - hover.y) * 0.12;
+    hover.k += (hover.target - hover.k) * (hover.target ? 0.08 : 0.05);
+
+    const lineAt = u => base - signal(u * 3, t) * amp * Math.sin(Math.PI * u) ** 1.4;
+    let pullY = 0;
+    if (hover.k > 0.001 && w > 0) {
+      const d = hover.y - lineAt(hover.x / w);
+      // Solo se engancha si el puntero está cerca de la línea, no en toda la franja.
+      const closeness = Math.max(0, 1 - Math.abs(d) / STICK.reach);
+      pullY = Math.max(-STICK.max, Math.min(STICK.max, d * STICK.pull * closeness)) * hover.k;
+    }
+
     const path = () => {
       ctx.beginPath();
       for (let i = 0; i <= steps; i++) {
-        const u = i / steps;
+        const u = i / steps, x = u * w;
         // Más amplitud en el centro, plana en los extremos (como en la app).
-        const taper = Math.sin(Math.PI * u) ** 1.4;
-        const y = base - signal(u * 3, t) * amp * taper;
-        i ? ctx.lineTo(u * w, y) : ctx.moveTo(u * w, y);
+        let y = lineAt(u);
+        if (pullY) {
+          const dx = (x - hover.x) / STICK.radius;
+          y += pullY * Math.exp(-dx * dx);   // campana alrededor del puntero
+        }
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
       }
     };
 

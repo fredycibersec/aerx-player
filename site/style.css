@@ -176,6 +176,15 @@ code { font-family: ui-monospace, "JetBrains Mono", "Cascadia Code", "DejaVu San
 }
 .foot-brand { display: flex; align-items: center; gap: .6rem; }
 .foot-brand p { margin: 0; }
+.heart { display: inline-block; transform-origin: 50% 60%; animation: latido 1.4s ease-in-out infinite; }
+/* Doble golpe, como un latido real: pum-pum y pausa. */
+@keyframes latido {
+  0%, 40%, 100% { transform: scale(1); }
+  10% { transform: scale(1.22); }
+  20% { transform: scale(1.04); }
+  30% { transform: scale(1.18); }
+}
+@media (prefers-reduced-motion: reduce) { .heart { animation: none; } }
 .foot nav { display: flex; flex-wrap: wrap; gap: 1.5rem; }
 .foot a { color: var(--niebla); }
 .foot a:hover { color: var(--tinta); }
