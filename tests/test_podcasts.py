@@ -37,7 +37,7 @@ def sync(monkeypatch):
     monkeypatch.setattr(podcasts, '_run', lambda fn, *a: fn(*a))
 
     def _feed(text):
-        monkeypatch.setattr(podcasts, '_get_text', lambda url: text)
+        monkeypatch.setattr(podcasts, '_get_bytes', lambda url: text.encode('utf-8'))
         out = {}
         podcasts.fetch_episodes('https://feed.example/rss',
                                 lambda res, err: out.update(res=res, err=err))
@@ -64,6 +64,6 @@ def test_entities_rejected(sync):
 
 
 def test_http_helpers_refuse_other_schemes():
-    for fn in (podcasts._get_text, lambda u: podcasts._get_json(u)):
+    for fn in (podcasts._get_bytes, lambda u: podcasts._get_json(u)):
         with pytest.raises(ValueError):
             fn('file:///etc/passwd')

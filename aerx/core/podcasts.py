@@ -46,12 +46,11 @@ try:
         r.raise_for_status()
         return json.loads(_read_capped(r))
 
-    def _get_text(url):
+    def _get_bytes(url):
         netsafe.require_remote(url)
         r = _SESSION.get(url, timeout=15, stream=True)
         r.raise_for_status()
-        raw = _read_capped(r)
-        return raw.decode(r.encoding or r.apparent_encoding or 'utf-8', errors='replace')
+        return _read_capped(r)
 
     def _stream_download(url, dest_path, progress_cb, cancel_event):
         netsafe.require_remote(url)
@@ -86,14 +85,14 @@ except ImportError:
                 raise ValueError(f'respuesta demasiado grande (> {_MAX_BYTES} bytes)')
             return json.loads(raw)
 
-    def _get_text(url):
+    def _get_bytes(url):
         netsafe.require_remote(url)
         req = urllib.request.Request(url, headers={'User-Agent': 'AERxPlayer/0.9-beta'})
         with urllib.request.urlopen(req, timeout=15) as r:
             raw = r.read(_MAX_BYTES + 1)
             if len(raw) > _MAX_BYTES:
                 raise ValueError(f'respuesta demasiado grande (> {_MAX_BYTES} bytes)')
-            return raw.decode('utf-8', errors='replace')
+            return raw
 
     def _stream_download(url, dest_path, progress_cb, cancel_event):
         netsafe.require_remote(url)
@@ -179,8 +178,10 @@ def fetch_episodes(feed_url: str, callback: Callable, limit: int = 100):
     episode: {guid, title, pub_date, audio_url, duration_sec, artwork_url, summary}."""
     def _work():
         try:
-            xml_text = _get_text(feed_url)
-            root = ET.fromstring(xml_text)
+            # Bytes, no texto: la codificación la decide la declaración
+            # <?xml encoding=…?> del feed (UTF-8 si no hay), no la cabecera
+            # HTTP, que en feeds suele faltar o ser genérica (text/xml).
+            root = ET.fromstring(_get_bytes(feed_url))
             channel = root.find('channel')
             if channel is None:
                 callback((None, None), 'Feed RSS sin <channel>')
