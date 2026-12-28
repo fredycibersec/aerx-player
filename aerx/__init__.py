@@ -9,6 +9,6 @@ Estructura del paquete:
 - ``aerx.ui``: la interfaz GTK4/libadwaita.
 """
 
-APP_VERSION = '1.1'
+APP_VERSION = '1.2'
 APP_ID = 'io.github.fredycibersec.AerxPlayer'
 KOFI_URL    = 'https://ko-fi.com/saruman_dev'

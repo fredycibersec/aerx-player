@@ -99,7 +99,7 @@
 Descarga el último `.deb` desde la sección [Releases](../../releases/latest) e instálalo con:
 
 ```bash
-sudo apt install ./aerx-player_1.1_all.deb
+sudo apt install ./aerx-player_1.2_all.deb
 ```
 
 Esto instala todas las dependencias automáticamente. Después busca **ÆRx Player** en el lanzador de aplicaciones o ejecuta `aerx` en la terminal.
@@ -115,7 +115,7 @@ sudo apt remove aerx-player
 Descarga `aerx-player_<versión>.flatpak` desde [Releases](../../releases/latest) e instálalo con:
 
 ```bash
-flatpak install --user ./aerx-player_1.1.flatpak
+flatpak install --user ./aerx-player_1.2.flatpak
 flatpak run io.github.fredycibersec.AerxPlayer
 ```
 
@@ -142,7 +142,7 @@ Cada release incluye `SHA256SUMS` y una atestación de procedencia firmada por G
 
 ```bash
 sha256sum -c SHA256SUMS --ignore-missing
-gh attestation verify aerx-player_1.1.flatpak --repo fredycibersec/aerx-player
+gh attestation verify aerx-player_1.2.flatpak --repo fredycibersec/aerx-player
 ```
 
 ### Opción 3 — Ejecutar desde el código fuente
@@ -264,6 +264,7 @@ aerx-player/
 
 | Versión     | Cambios destacados |
 |-------------|-------------------|
+| 1.2         | **Grabar la radio** (audio original, un archivo por canción si la emisora da los títulos) e **historial de canciones** de cada emisora. **Podcasts:** velocidad de 0,5× a 3× y saltos de 15/30 s; importar y exportar suscripciones en **OPML**. **Ecualizador de 10 bandas** con preajustes. **Atajos de teclado** con ventana de ayuda (`Ctrl+?`). **En cinco idiomas** (español, inglés, catalán, gallego y euskera) con selector en Ajustes; añadir uno es crear un `po/<idioma>.po`. **Accesibilidad:** nombres para lectores de pantalla en todos los controles, todo manejable con teclado y la ventana cabe en 480 px. **Actualización desde la app** con el `.deb` (descarga, comprueba el `SHA256SUMS` e instala). Nuevo identificador `io.github.fredycibersec.AerxPlayer` (ver la nota del Flatpak). Corrige los feeds de podcasts sin `charset` que salían con caracteres rotos. |
 | 1.1         | **Paquete Flatpak** y publicación con `SHA256SUMS` y atestación de procedencia. **Teclas multimedia y controles del escritorio (MPRIS)**. Mini-reproductor con el anillo ambiental alrededor de la carátula y **barra de progreso** (sustituye al espectrograma de barras). **Radio:** el botón detiene y reconecta en directo en vez de pausar (un stream pausado mucho rato fallaba al reanudar), con reconexión automática si se corta. Recuerda la última emisora o canción y el modo mini; no deja suspender el equipo mientras suena. **Carátulas:** se leen las de Ogg/Opus, se prefiere la portada cuando hay varias, se recuperan las que faltaban en la lista local y ya no se deforman las no cuadradas; aviso si falta `python3-mutagen`. Visualizador más ligero (reloj de fotogramas de GTK, espectrograma en caché ~50× más rápido). **Seguridad:** solo URLs `http`/`https` en emisoras, podcasts y reproductor, validación de favoritos importados, extensiones de descarga y enlaces de actualización, imágenes limitadas a PNG/JPEG/WebP/GIF/ICO. Corrige que, tras escuchar un podcast, una canción local se marcara como el episodio y no pasara a la siguiente. Tests y lint en CI. |
 | 1.01        | Cambios menores. El audio se identifica ante PipeWire/PulseAudio como **ÆRx Player** (antes "python3"), con volumen y silencio propios en el mezclador del sistema en vez de compartirlos con otros programas Python. Capturas de pantalla del README recortadas al borde de la ventana. |
 | 1.0         | **Primera versión estable.** Modo mini-reproductor (carátula, fondo desenfocado/sólido, transporte, ventana redimensionada). Espectrograma frecuencia/tiempo y anillo ambiental monocromo alrededor de la carátula, nuevos en el visualizador. Osciloscopio como visualización por defecto. Slider de volumen rediseñado (línea recta, mismo grosor que el indicador de progreso). Corrige el desfase del espectrograma respecto al audio, la carátula del mini-reproductor para emisoras de radio, y anterior/siguiente en modo mini. |
