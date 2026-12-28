@@ -46,6 +46,10 @@ done
 install -m644 "$APP_DIR/data/spanish_stations.json" \
               "$STAGE/$INSTALL_DIR/data/spanish_stations.json"
 
+# Traducciones: los .po se leen tal cual (aerx/i18n.py), sin compilar.
+install -d "$STAGE/$INSTALL_DIR/po"
+install -m644 "$APP_DIR"/po/*.po "$STAGE/$INSTALL_DIR/po/"
+
 # Estilos Material Design 3
 for f in style-m3-base.css style-m3-light.css style-m3-dark.css wave-light.svg wave-dark.svg; do
     install -m644 "$APP_DIR/data/$f" "$STAGE/$INSTALL_DIR/data/$f"

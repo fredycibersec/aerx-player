@@ -12,6 +12,7 @@ from aerx.ui.rows import Mp3Row
 from aerx.ui.common import a11y_label, _pixbuf_from_bytes
 from aerx.storage import load_mp3_cache, save_config, save_mp3_cache
 from aerx.core import metadata as meta_mod
+from aerx.i18n import _, ngettext
 
 
 class LocalMusicMixin:
@@ -35,14 +36,14 @@ class LocalMusicMixin:
 
         choose_btn = Gtk.Button()
         choose_btn.set_icon_name('m3-folder-open-symbolic')
-        choose_btn.set_tooltip_text('Elegir carpeta de música')
+        choose_btn.set_tooltip_text(_('Elegir carpeta de música'))
         choose_btn.add_css_class('flat')
         choose_btn.connect('clicked', self._on_choose_folder)
         folder_bar.append(choose_btn)
 
         self._scan_btn = Gtk.Button()
         self._scan_btn.set_icon_name('m3-refresh-symbolic')
-        self._scan_btn.set_tooltip_text('Escanear carpeta de música y subcarpetas')
+        self._scan_btn.set_tooltip_text(_('Escanear carpeta de música y subcarpetas'))
         self._scan_btn.add_css_class('flat')
         self._scan_btn.connect('clicked', self._on_scan_folder)
         folder_bar.append(self._scan_btn)
@@ -56,20 +57,20 @@ class LocalMusicMixin:
         bar.set_margin_top(4);   bar.set_margin_bottom(4)
 
         self._mp3_search = Gtk.SearchEntry()
-        self._mp3_search.set_placeholder_text('Buscar pista…')
-        a11y_label(self._mp3_search, 'Buscar pista')
+        self._mp3_search.set_placeholder_text(_('Buscar pista…'))
+        a11y_label(self._mp3_search, _('Buscar pista'))
         self._mp3_search.set_hexpand(True)
         self._mp3_search.connect('search-changed', self._filter_mp3)
         bar.append(self._mp3_search)
 
-        clear_btn = Gtk.Button(label='Limpiar')
+        clear_btn = Gtk.Button(label=_('Limpiar'))
         clear_btn.add_css_class('flat')
         clear_btn.connect('clicked', self._clear_mp3_list)
         bar.append(clear_btn)
 
         self._mp3_sort_btn = Gtk.Button()
         self._mp3_sort_btn.set_icon_name('m3-sort-alpha-symbolic')
-        self._mp3_sort_btn.set_tooltip_text('Ordenar: Nombre de archivo')
+        self._mp3_sort_btn.set_tooltip_text(_('Ordenar: Nombre de archivo'))
         self._mp3_sort_btn.add_css_class('flat')
         self._mp3_sort_btn.connect('clicked', self._on_mp3_sort_toggle)
         bar.append(self._mp3_sort_btn)
@@ -151,7 +152,7 @@ class LocalMusicMixin:
 
     def _on_choose_folder(self, _btn):
         dialog = Gtk.FileDialog()
-        dialog.set_title('Elegir carpeta de música')
+        dialog.set_title(_('Elegir carpeta de música'))
         initial = Path(self._music_folder)
         if not initial.is_dir():
             initial = Path.home()
@@ -174,7 +175,8 @@ class LocalMusicMixin:
     def _on_scan_folder(self, _btn):
         folder = Path(self._music_folder)
         if not folder.is_dir():
-            toast = Adw.Toast(title=f'Carpeta no encontrada: {self._music_folder}')
+            toast = Adw.Toast(title=_('Carpeta no encontrada: {folder}').format(
+                folder=self._music_folder))
             self._toast_overlay.add_toast(toast)
             return
 
@@ -198,8 +200,13 @@ class LocalMusicMixin:
         self._scan_btn.set_sensitive(True)
         self._scan_btn.set_icon_name('m3-refresh-symbolic')
         self._save_mp3_cache_now()
-        msg = (f'Se encontraron {added} canciones nuevas (incluyendo subcarpetas)'
-               if added else 'No hay canciones nuevas')
+        if added:
+            msg = ngettext(
+                'Se encontró {count} canción nueva (incluyendo subcarpetas)',
+                'Se encontraron {count} canciones nuevas (incluyendo subcarpetas)',
+                added).format(count=added)
+        else:
+            msg = _('No hay canciones nuevas')
         self._toast_overlay.add_toast(Adw.Toast(title=msg))
     def _collect_mp3_rows(self) -> list:
         """Return list of dicts with row data; must be called from main thread."""
@@ -276,10 +283,10 @@ class LocalMusicMixin:
 
     def _on_open_files(self, _btn):
         dialog = Gtk.FileDialog()
-        dialog.set_title('Abrir archivos de audio')
+        dialog.set_title(_('Abrir archivos de audio'))
 
         filter_audio = Gtk.FileFilter()
-        filter_audio.set_name('Audio (MP3, FLAC, OGG, AAC)')
+        filter_audio.set_name(_('Audio (MP3, FLAC, OGG, AAC)'))
         for ext in ('*.mp3', '*.flac', '*.ogg', '*.m4a', '*.aac', '*.wav', '*.opus'):
             filter_audio.add_pattern(ext)
 
@@ -320,10 +327,10 @@ class LocalMusicMixin:
     # ── Ordenar MP3 ───────────────────────────────────────────────────────────
 
     _MP3_SORT_MODES = [
-        ('filename', 'm3-sort-alpha-symbolic', 'Ordenar: Nombre de archivo'),
-        ('title',    'm3-title-symbolic',      'Ordenar: Título'),
-        ('artist',   'm3-person-symbolic',     'Ordenar: Artista'),
-        ('album',    'm3-album-symbolic',      'Ordenar: Álbum'),
+        ('filename', 'm3-sort-alpha-symbolic', _('Ordenar: Nombre de archivo')),
+        ('title',    'm3-title-symbolic',      _('Ordenar: Título')),
+        ('artist',   'm3-person-symbolic',     _('Ordenar: Artista')),
+        ('album',    'm3-album-symbolic',      _('Ordenar: Álbum')),
     ]
     def _on_mp3_sort_toggle(self, _btn):
         names = [m[0] for m in self._MP3_SORT_MODES]

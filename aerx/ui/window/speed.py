@@ -9,6 +9,7 @@ import threading
 from gi.repository import Gtk
 
 from aerx.formatting import fmt_rate
+from aerx.i18n import _, ngettext
 from aerx.storage import save_config
 from aerx.ui.common import a11y_label
 
@@ -24,7 +25,7 @@ class PodcastSpeedMixin:
         self._speed_btn = Gtk.MenuButton()
         self._speed_btn.add_css_class('flat')
         self._speed_btn.add_css_class('numeric')
-        self._speed_btn.set_tooltip_text('Velocidad de reproducción')
+        self._speed_btn.set_tooltip_text(_('Velocidad de reproducción'))
         self._speed_btn.set_visible(False)
 
         pop = Gtk.Popover()
@@ -51,7 +52,7 @@ class PodcastSpeedMixin:
         rate = self._podcast_rate
         self._speed_btn.set_label(fmt_rate(rate))
         self._speed_btn.update_property(
-            [Gtk.AccessibleProperty.LABEL], [f'Velocidad de reproducción: {fmt_rate(rate)}'])
+            [Gtk.AccessibleProperty.LABEL], [_('Velocidad de reproducción: {rate}').format(rate=fmt_rate(rate))])
         check = self._speed_checks.get(rate)
         if check is not None and not check.get_active():
             check.set_active(True)
@@ -85,9 +86,9 @@ class PodcastSpeedMixin:
         podcast = self._current_episode is not None
         self._speed_btn.set_visible(podcast)
         buttons = ((self._prev_btn, self._mini_prev_btn, -SKIP_BACK_S,
-                    'm3-skip-previous-symbolic', 'Anterior'),
+                    'm3-skip-previous-symbolic', _('Anterior')),
                    (self._next_btn, self._mini_next_btn, SKIP_FORWARD_S,
-                    'm3-skip-next-symbolic', 'Siguiente'))
+                    'm3-skip-next-symbolic', _('Siguiente')))
         for main_btn, mini_btn, secs, icon, name in buttons:
             for btn in (main_btn, mini_btn):
                 if podcast:
@@ -97,8 +98,10 @@ class PodcastSpeedMixin:
                     btn.remove_css_class('circular')
                     btn.add_css_class('flat')
                     btn.add_css_class('numeric')
-                    tip = (f'Retroceder {-secs} segundos' if secs < 0
-                           else f'Avanzar {secs} segundos')
+                    tip = (ngettext('Retroceder {n} segundo', 'Retroceder {n} segundos',
+                                    -secs).format(n=-secs) if secs < 0
+                           else ngettext('Avanzar {n} segundo', 'Avanzar {n} segundos',
+                                         secs).format(n=secs))
                 else:
                     btn.set_icon_name(icon)
                     btn.remove_css_class('flat')

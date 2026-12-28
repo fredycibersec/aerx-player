@@ -5,6 +5,10 @@
   <project_license>GPL-3.0-or-later</project_license>
   <name>ÆRx Player</name>
   <summary>Radio, podcasts y música local</summary>
+  <summary xml:lang="en">Radio, podcasts and local music</summary>
+  <summary xml:lang="ca">Ràdio, pòdcasts i música local</summary>
+  <summary xml:lang="gl">Radio, podcasts e música local</summary>
+  <summary xml:lang="eu">Irratia, podcastak eta musika lokala</summary>
   <developer id="io.github.fredycibersec">
     <name>SaruMan</name>
   </developer>

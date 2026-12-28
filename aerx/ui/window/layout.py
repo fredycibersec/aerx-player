@@ -8,6 +8,7 @@ from gi.repository import (
 
 from aerx.paths import DATA_DIR
 from aerx.ui.common import a11y_label, _HAS_BREAKPOINT, _HAS_OVERLAY_SPLIT
+from aerx.i18n import _
 
 log = logging.getLogger('aerx')
 
@@ -23,7 +24,7 @@ class LayoutMixin:
         if _HAS_OVERLAY_SPLIT:
             self._sidebar_btn = Gtk.ToggleButton()
             self._sidebar_btn.add_css_class('flat')
-            self._sidebar_btn.set_tooltip_text('Mostrar/ocultar panel lateral')
+            self._sidebar_btn.set_tooltip_text(_('Mostrar/ocultar panel lateral'))
             self._sidebar_btn.set_active(True)
 
             logo_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
@@ -42,15 +43,15 @@ class LayoutMixin:
 
         self._mini_btn = Gtk.Button()
         self._mini_btn.set_icon_name('m3-picture-in-picture-symbolic')
-        self._mini_btn.set_tooltip_text('Modo mini')
+        self._mini_btn.set_tooltip_text(_('Modo mini'))
         self._mini_btn.add_css_class('flat')
         self._mini_btn.add_css_class('circular')
         self._mini_btn.connect('clicked', self._on_toggle_mini_clicked)
         header.pack_end(self._mini_btn)
 
         self._header_search = Gtk.SearchEntry()
-        self._header_search.set_placeholder_text('Buscar emisoras, géneros o podcasts…')
-        a11y_label(self._header_search, 'Buscar emisoras, géneros o podcasts')
+        self._header_search.set_placeholder_text(_('Buscar emisoras, géneros o podcasts…'))
+        a11y_label(self._header_search, _('Buscar emisoras, géneros o podcasts'))
         self._header_search.set_hexpand(False)
         self._header_search.set_size_request(360, -1)
         self._header_search.connect('activate', self._on_header_search)
@@ -141,7 +142,7 @@ class LayoutMixin:
             # La cabecera pedía ~620 px por el buscador de 360: en estrecho
             # se acorta para que quepa en el mínimo de la ventana.
             bp.add_setter(self._header_search, 'width-request', 150)
-            bp.add_setter(self._header_search, 'placeholder-text', 'Buscar…')
+            bp.add_setter(self._header_search, 'placeholder-text', _('Buscar…'))
 
         content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         content_box.append(split_container)
@@ -166,8 +167,8 @@ class LayoutMixin:
 
         self._install_shortcuts()
     _NAV_LABELS = {
-        'radio': 'Radio', 'local': 'Música local', 'favorites': 'Favoritos',
-        'podcasts': 'Podcasts',
+        'radio': _('Radio'), 'local': _('Música local'), 'favorites': _('Favoritos'),
+        'podcasts': _('Podcasts'),
     }
     def _build_nav_rail(self) -> Gtk.Widget:
         """Left column, drill-down style: shows either the section MENU
@@ -193,12 +194,12 @@ class LayoutMixin:
         self._nav_list.set_selection_mode(Gtk.SelectionMode.SINGLE)
 
         for nav_id, icon_name, label_text in (
-            ('home',      'm3-home-symbolic',          'Inicio'),
-            ('radio',     'm3-radio-symbolic',         'Radio'),
-            ('local',     'm3-library-music-symbolic', 'Música local'),
-            ('favorites', 'm3-star-symbolic',           'Favoritos'),
-            ('podcasts',  'm3-podcasts-symbolic',       'Podcasts'),
-            ('explore',   'm3-explore-symbolic',        'Explorar'),
+            ('home',      'm3-home-symbolic',          _('Inicio')),
+            ('radio',     'm3-radio-symbolic',         _('Radio')),
+            ('local',     'm3-library-music-symbolic', _('Música local')),
+            ('favorites', 'm3-star-symbolic',           _('Favoritos')),
+            ('podcasts',  'm3-podcasts-symbolic',       _('Podcasts')),
+            ('explore',   'm3-explore-symbolic',        _('Explorar')),
         ):
             row = Gtk.ListBoxRow()
             row.nav_id = nav_id
@@ -234,10 +235,10 @@ class LayoutMixin:
         self._nav_list_bottom.set_selection_mode(Gtk.SelectionMode.SINGLE)
 
         for nav_id, icon_name, label_text, selectable in (
-            ('settings', 'm3-settings-symbolic', 'Ajustes', True),
+            ('settings', 'm3-settings-symbolic', _('Ajustes'), True),
             # "Acerca de" abre un modal — no es un destino de navegación,
             # así que no debe quedar marcado como sección activa.
-            ('about',    'm3-info-symbolic',     'Acerca de', False),
+            ('about',    'm3-info-symbolic',     _('Acerca de'), False),
         ):
             row = Gtk.ListBoxRow()
             row.nav_id = nav_id
@@ -266,7 +267,7 @@ class LayoutMixin:
         back_row.set_margin_top(8);   back_row.set_margin_bottom(8)
         back_btn = Gtk.Button()
         back_btn.set_icon_name('m3-arrow-back-symbolic')
-        back_btn.set_tooltip_text('Volver al menú')
+        back_btn.set_tooltip_text(_('Volver al menú'))
         back_btn.add_css_class('flat')
         back_btn.add_css_class('circular')
         back_btn.connect('clicked', self._on_nav_back)

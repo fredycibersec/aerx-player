@@ -8,6 +8,7 @@ from gi.repository import Gtk, Gdk, GLib, Adw
 
 from aerx.core.history import SongHistory
 from aerx.storage import save_history
+from aerx.i18n import _
 
 
 class HistoryMixin:
@@ -16,7 +17,7 @@ class HistoryMixin:
     def _build_history_button(self) -> Gtk.Widget:
         self._history_btn = Gtk.MenuButton()
         self._history_btn.set_icon_name('m3-history-symbolic')
-        self._history_btn.set_tooltip_text('Canciones escuchadas')
+        self._history_btn.set_tooltip_text(_('Canciones escuchadas'))
         self._history_btn.add_css_class('flat')
         self._history_btn.set_visible(False)
 
@@ -27,21 +28,21 @@ class HistoryMixin:
         box.set_margin_top(8);   box.set_margin_bottom(8)
 
         header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        title = Gtk.Label(label='Canciones escuchadas', xalign=0)
+        title = Gtk.Label(label=_('Canciones escuchadas'), xalign=0)
         title.add_css_class('heading')
         title.set_hexpand(True)
         header.append(title)
         self._history_clear_btn = Gtk.Button()
         self._history_clear_btn.set_icon_name('m3-delete-symbolic')
-        self._history_clear_btn.set_tooltip_text('Borrar el historial')
+        self._history_clear_btn.set_tooltip_text(_('Borrar el historial'))
         self._history_clear_btn.add_css_class('flat')
         self._history_clear_btn.connect('clicked', self._on_history_clear)
         header.append(self._history_clear_btn)
         box.append(header)
 
         self._history_stack = Gtk.Stack()
-        empty = Gtk.Label(label='Aún no hay canciones.\nAparecerán aquí las que '
-                                'anuncien las emisoras.')
+        empty = Gtk.Label(label=_('Aún no hay canciones.\nAparecerán aquí las que '
+                                  'anuncien las emisoras.'))
         empty.set_justify(Gtk.Justification.CENTER)
         empty.add_css_class('dim-label')
         empty.set_margin_top(24); empty.set_margin_bottom(24)
@@ -105,9 +106,9 @@ class HistoryMixin:
         if when is None:
             stamp = ''
         elif when.date() == today:
-            stamp = when.strftime('%H:%M')
+            stamp = when.strftime(_('%H:%M'))
         else:
-            stamp = when.strftime('%d/%m %H:%M')
+            stamp = when.strftime(_('%d/%m %H:%M'))
         sub = ' · '.join(p for p in (entry['artist'], entry['station'], stamp) if p)
         row.set_subtitle(GLib.markup_escape_text(sub))
         row.set_title_lines(2)
@@ -117,9 +118,9 @@ class HistoryMixin:
                             [f"{SongHistory.as_text(entry)}. {sub}"])
         copy_btn = Gtk.Button()
         copy_btn.set_icon_name('m3-content-copy-symbolic')
-        copy_btn.set_tooltip_text('Copiar «artista - canción»')
+        copy_btn.set_tooltip_text(_('Copiar «artista - canción»'))
         copy_btn.update_property([Gtk.AccessibleProperty.LABEL],
-                                 [f"Copiar {SongHistory.as_text(entry)}"])
+                                 [_('Copiar {song}').format(song=SongHistory.as_text(entry))])
         copy_btn.add_css_class('flat')
         copy_btn.set_valign(Gtk.Align.CENTER)
         copy_btn.connect('clicked', lambda _b: self._copy_history_entry(entry))
@@ -129,15 +130,15 @@ class HistoryMixin:
     def _copy_history_entry(self, entry: dict):
         text = SongHistory.as_text(entry)
         Gdk.Display.get_default().get_clipboard().set(text)
-        self._toast_overlay.add_toast(Adw.Toast(title=f'Copiado: {text}', timeout=2))
+        self._toast_overlay.add_toast(Adw.Toast(title=_('Copiado: {song}').format(song=text), timeout=2))
 
     def _on_history_clear(self, _btn):
         backup = self._song_history.to_list()
         self._song_history.clear()
         self._refresh_history_list()
         self._schedule_history_save()
-        toast = Adw.Toast(title='Historial borrado', timeout=5)
-        toast.set_button_label('Deshacer')
+        toast = Adw.Toast(title=_('Historial borrado'), timeout=5)
+        toast.set_button_label(_('Deshacer'))
         toast.connect('button-clicked', lambda _t: self._undo_history_clear(backup))
         self._toast_overlay.add_toast(toast)
 

@@ -14,6 +14,7 @@ from aerx.ui.common import a11y_value, _pixbuf_from_bytes
 from aerx.formatting import fmt_time
 from aerx.core import radio_browser
 from aerx.storage import save_config
+from aerx.i18n import _
 from aerx.ui.window.speed import SKIP_BACK_S, SKIP_FORWARD_S
 
 log = logging.getLogger('aerx')
@@ -24,9 +25,9 @@ class PlaybackMixin:
     # ── Play mode ──────────────────────────────────────────────────────────────
 
     _PLAY_MODES = [
-        ('sequential', 'm3-playlist-play-symbolic', 'Modo: Secuencial'),
-        ('repeat',     'm3-repeat-symbolic',      'Modo: Repetir lista'),
-        ('shuffle',    'm3-shuffle-symbolic',     'Modo: Aleatorio'),
+        ('sequential', 'm3-playlist-play-symbolic', _('Modo: Secuencial')),
+        ('repeat',     'm3-repeat-symbolic',      _('Modo: Repetir lista')),
+        ('shuffle',    'm3-shuffle-symbolic',     _('Modo: Aleatorio')),
     ]
     def _on_toggle_play_mode(self, _btn):
         names = [m[0] for m in self._PLAY_MODES]
@@ -65,7 +66,7 @@ class PlaybackMixin:
         else:
             self._update_play_buttons(False)
         self._update_meta_chips({
-            'Bitrate': f"{row.station.get('bitrate', '')}kbps",
+            _('Bitrate'): f"{row.station.get('bitrate', '')}kbps",
         })
 
         if row.logo_bytes:
@@ -109,8 +110,8 @@ class PlaybackMixin:
             self._pending_uri = uri
             self._update_play_buttons(False)
         chips = {}
-        if row.tags.get('album'): chips['Álbum'] = row.tags['album']
-        if row.tags.get('track'): chips['Pista'] = row.tags['track']
+        if row.tags.get('album'): chips[_('Álbum')] = row.tags['album']
+        if row.tags.get('track'): chips[_('Pista')] = row.tags['track']
         self._update_meta_chips(chips)
     def _on_play_pause(self, _btn):
         if self._pending_uri and not self._is_radio:
@@ -170,8 +171,9 @@ class PlaybackMixin:
         delay = 2 ** self._radio_retry
         log.info('Stream cortado; reintento %d/%d en %d s',
                  self._radio_retry, self.RADIO_MAX_RETRIES, delay)
-        toast = Adw.Toast(title=f'Se cortó la emisión. Reconectando '
-                                f'({self._radio_retry}/{self.RADIO_MAX_RETRIES})…')
+        toast = Adw.Toast(title=_('Se cortó la emisión. Reconectando ({attempt}/{max_attempts})…')
+                          .format(attempt=self._radio_retry,
+                                  max_attempts=self.RADIO_MAX_RETRIES))
         toast.set_timeout(delay)
         self._toast_overlay.add_toast(toast)
         self._cancel_radio_reconnect()
@@ -362,10 +364,10 @@ class PlaybackMixin:
             self._update_play_buttons(False)
         dialog = Adw.MessageDialog(
             transient_for=self,
-            heading='Error de reproducción',
+            heading=_('Error de reproducción'),
             body=error_msg,
         )
-        dialog.add_response('ok', 'Aceptar')
+        dialog.add_response('ok', _('Aceptar'))
         dialog.present()
     # ── Position timer ─────────────────────────────────────────────────────────
 
@@ -386,7 +388,8 @@ class PlaybackMixin:
             self._mini_seek_bar.set_value(pos / dur)
             self._mini_pos_label.set_text(self._pos_label.get_text())
             self._mini_dur_label.set_text(self._dur_label.get_text())
-            where = f'{self._pos_label.get_text()} de {self._dur_label.get_text()}'
+            where = _('{position} de {duration}').format(
+                position=self._pos_label.get_text(), duration=self._dur_label.get_text())
             a11y_value(self._seek_bar, where)
             a11y_value(self._mini_seek_bar, where)
             if self._current_episode is not None:

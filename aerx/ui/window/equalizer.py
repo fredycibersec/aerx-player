@@ -10,6 +10,8 @@ import threading
 from gi.repository import GLib, Gtk
 
 from aerx.core import equalizer as eq
+from aerx import i18n
+from aerx.i18n import _
 from aerx.storage import save_config
 
 
@@ -40,30 +42,33 @@ class EqualizerMixin:
         box.set_margin_top(10);   box.set_margin_bottom(10)
 
         header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        title = Gtk.Label(label='Ecualizador', xalign=0)
+        title = Gtk.Label(label=_('Ecualizador'), xalign=0)
         title.add_css_class('heading')
         title.set_hexpand(True)
         header.append(title)
         self._eq_switch = Gtk.Switch(valign=Gtk.Align.CENTER)
-        self._eq_switch.set_tooltip_text('Activar el ecualizador')
-        self._eq_switch.update_property([Gtk.AccessibleProperty.LABEL], ['Activar el ecualizador'])
+        self._eq_switch.set_tooltip_text(_('Activar el ecualizador'))
+        self._eq_switch.update_property([Gtk.AccessibleProperty.LABEL], [_('Activar el ecualizador')])
         self._eq_switch.connect('notify::active', self._on_eq_switch)
         header.append(self._eq_switch)
         box.append(header)
 
         preset_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        preset_lbl = Gtk.Label(label='Preajuste', xalign=0)
+        preset_lbl = Gtk.Label(label=_('Preajuste'), xalign=0)
         preset_lbl.add_css_class('dim-label')
         preset_row.append(preset_lbl)
         self._eq_preset_names = list(eq.PRESETS) + [eq.CUSTOM]
-        self._eq_preset = Gtk.DropDown.new_from_strings(self._eq_preset_names)
+        # Los nombres guardados y comparados son los españoles; solo se
+        # traduce lo que se muestra.
+        self._eq_preset = Gtk.DropDown.new_from_strings(
+            [i18n._(n) for n in self._eq_preset_names])
         self._eq_preset.set_hexpand(True)
-        self._eq_preset.update_property([Gtk.AccessibleProperty.LABEL], ['Preajuste del ecualizador'])
+        self._eq_preset.update_property([Gtk.AccessibleProperty.LABEL], [_('Preajuste del ecualizador')])
         self._eq_preset.connect('notify::selected', self._on_eq_preset)
         preset_row.append(self._eq_preset)
-        reset = Gtk.Button(label='Restablecer')
+        reset = Gtk.Button(label=_('Restablecer'))
         reset.add_css_class('flat')
-        reset.set_tooltip_text('Poner todas las bandas a 0 dB')
+        reset.set_tooltip_text(_('Poner todas las bandas a 0 dB'))
         reset.connect('clicked', lambda _b: self._set_eq_gains(eq.FLAT))
         preset_row.append(reset)
         box.append(preset_row)
@@ -84,7 +89,7 @@ class EqualizerMixin:
             scale.add_css_class('numeric')
             hz = f'{label} Hz' if not label.endswith('k') else f'{label[:-1]} kHz'
             scale.set_tooltip_text(hz)
-            scale.update_property([Gtk.AccessibleProperty.LABEL], [f'Banda de {hz}'])
+            scale.update_property([Gtk.AccessibleProperty.LABEL], [_('Banda de {frequency}').format(frequency=hz)])
             scale.connect('value-changed', self._on_eq_band, i)
             col.append(scale)
             freq = Gtk.Label(label=label)
@@ -95,7 +100,8 @@ class EqualizerMixin:
             self._eq_scales.append(scale)
         box.append(self._eq_bands_box)
 
-        note = Gtk.Label(label='Al realzar bandas se baja un poco el volumen\npara que el sonido no sature.',
+        note = Gtk.Label(label=_('Al realzar bandas se baja un poco el volumen\n'
+                                       'para que el sonido no sature.'),
                          xalign=0)
         note.add_css_class('caption')
         note.add_css_class('dim-label')
@@ -116,7 +122,8 @@ class EqualizerMixin:
         try:
             name = eq.match_preset(self._eq_gains)
             on = self._eq_enabled and not eq.is_flat(self._eq_gains)
-            tip = f'Ecualizador: {name}' if self._eq_enabled else 'Ecualizador (desactivado)'
+            tip = (_('Ecualizador: {preset}').format(preset=i18n._(name)) if self._eq_enabled
+                   else _('Ecualizador (desactivado)'))
             self._eq_btn.set_tooltip_text(tip)
             self._eq_btn.update_property([Gtk.AccessibleProperty.LABEL], [tip])
             # Resaltado (como el botón de grabar) cuando de verdad cambia el sonido.

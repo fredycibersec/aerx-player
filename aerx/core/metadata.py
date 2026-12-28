@@ -4,6 +4,7 @@ import logging
 import base64
 import os
 from pathlib import Path
+from aerx.i18n import _
 from typing import Optional
 
 log = logging.getLogger('aerx.metadata')
@@ -245,13 +246,13 @@ def write_tags(path: str, title: str, artist: str, album: str,
     file, corrupt container, etc.) so the caller can show it to the user.
     """
     if not HAS_MUTAGEN:
-        raise TagWriteError('mutagen no está instalado; no se pueden guardar etiquetas.')
+        raise TagWriteError(_('mutagen no está instalado; no se pueden guardar etiquetas.'))
 
     p = Path(path)
     if not p.exists():
-        raise TagWriteError(f'El fichero no existe: {path}')
+        raise TagWriteError(_('El fichero no existe: {path}').format(path=path))
     if not p.is_file() or not os.access(path, os.W_OK):
-        raise TagWriteError(f'El fichero no tiene permisos de escritura: {path}')
+        raise TagWriteError(_('El fichero no tiene permisos de escritura: {path}').format(path=path))
 
     suffix = p.suffix.lower()
     try:
@@ -262,16 +263,17 @@ def write_tags(path: str, title: str, artist: str, album: str,
         elif suffix in ('.m4a', '.mp4', '.aac'):
             _write_mp4_tags(path, title, artist, album, track, cover_data, cover_mime)
         else:
-            raise TagWriteError(f'Formato no soportado para escritura de etiquetas: {suffix}')
+            raise TagWriteError(
+                _('Formato no soportado para escritura de etiquetas: {extension}').format(extension=suffix))
     except TagWriteError:
         raise
     except ID3NoHeaderError as exc:
-        raise TagWriteError(f'No se pudieron crear las etiquetas ID3: {exc}') from exc
+        raise TagWriteError(_('No se pudieron crear las etiquetas ID3: {error}').format(error=exc)) from exc
     except ID3Error as exc:
-        raise TagWriteError(f'Error al escribir etiquetas ID3: {exc}') from exc
+        raise TagWriteError(_('Error al escribir etiquetas ID3: {error}').format(error=exc)) from exc
     except PermissionError as exc:
-        raise TagWriteError(f'Permiso denegado al guardar el fichero: {exc}') from exc
+        raise TagWriteError(_('Permiso denegado al guardar el fichero: {error}').format(error=exc)) from exc
     except OSError as exc:
-        raise TagWriteError(f'Error de E/S al guardar el fichero: {exc}') from exc
+        raise TagWriteError(_('Error de E/S al guardar el fichero: {error}').format(error=exc)) from exc
     except Exception as exc:
-        raise TagWriteError(f'No se pudo guardar la etiqueta: {exc}') from exc
+        raise TagWriteError(_('No se pudo guardar la etiqueta: {error}').format(error=exc)) from exc

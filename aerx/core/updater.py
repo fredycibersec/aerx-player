@@ -19,6 +19,8 @@ import subprocess
 from pathlib import Path
 from typing import Callable
 
+from aerx.i18n import _
+
 from . import netsafe
 
 PKG_NAME = 'aerx-player'
@@ -65,12 +67,12 @@ def parse_sums(text: str, filename: str) -> str:
             digest = parts[0].lower()
             if re.fullmatch(r'[0-9a-f]{64}', digest):
                 return digest
-    raise UpdateError(f'SHA256SUMS no incluye {filename}')
+    raise UpdateError(_('SHA256SUMS no incluye {filename}').format(filename=filename))
 
 
 def _check_url(url: str, repo: str):
     if not netsafe.is_trusted_release_url(url, repo):
-        raise UpdateError('el enlace de la actualización no es del repositorio oficial')
+        raise UpdateError(_('el enlace de la actualización no es del repositorio oficial'))
 
 
 def _download(session, url: str, dest: Path | None, limit: int,
@@ -82,17 +84,17 @@ def _download(session, url: str, dest: Path | None, limit: int,
         r.raise_for_status()
         total = int(r.headers.get('Content-Length') or 0)
         if total > limit:
-            raise UpdateError('la descarga es demasiado grande')
+            raise UpdateError(_('la descarga es demasiado grande'))
         digest = hashlib.sha256()
         chunks, done = [], 0
         out = open(dest, 'wb') if dest else None
         try:
             for chunk in r.iter_content(256 * 1024):
                 if cancelled():
-                    raise UpdateError('descarga cancelada')
+                    raise UpdateError(_('descarga cancelada'))
                 done += len(chunk)
                 if done > limit:
-                    raise UpdateError('la descarga es demasiado grande')
+                    raise UpdateError(_('la descarga es demasiado grande'))
                 digest.update(chunk)
                 if out:
                     out.write(chunk)
@@ -110,10 +112,10 @@ def deb_fields(path: Path) -> dict:
     out = subprocess.run(['dpkg-deb', '-f', str(path), 'Package', 'Version'],
                          capture_output=True, text=True, timeout=20)
     if out.returncode != 0:
-        raise UpdateError('el archivo descargado no es un paquete .deb válido')
+        raise UpdateError(_('el archivo descargado no es un paquete .deb válido'))
     fields = {}
     for line in out.stdout.splitlines():
-        key, _, value = line.partition(':')
+        key, _sep, value = line.partition(':')
         fields[key.strip()] = value.strip()
     return fields
 
@@ -125,7 +127,7 @@ def download_update(info: dict, dest_dir: Path, repo: str, session=None,
     deb_url, sums_url = info.get('deb_url'), info.get('sums_url')
     name = info.get('deb_name') or ''
     if not (deb_url and sums_url and _DEB_NAME.match(name)):
-        raise UpdateError('la release no trae el paquete .deb y su SHA256SUMS')
+        raise UpdateError(_('la release no trae el paquete .deb y su SHA256SUMS'))
     _check_url(deb_url, repo)
     _check_url(sums_url, repo)
     if session is None:
@@ -144,13 +146,15 @@ def download_update(info: dict, dest_dir: Path, repo: str, session=None,
     try:
         actual = _download(session, deb_url, path, MAX_DEB_BYTES, progress, cancelled)
         if actual != expected:
-            raise UpdateError('la suma SHA-256 del paquete no coincide: descarga corrupta o manipulada')
+            raise UpdateError(
+                _('la suma SHA-256 del paquete no coincide: descarga corrupta o manipulada'))
         fields = deb_fields(path)
         if fields.get('Package') != PKG_NAME:
-            raise UpdateError('el paquete descargado no es ÆRx Player')
+            raise UpdateError(_('el paquete descargado no es ÆRx Player'))
         version = info.get('version', '')
         if version and fields.get('Version') != version:
-            raise UpdateError(f"el paquete es la versión {fields.get('Version')}, no la {version}")
+            raise UpdateError(_('el paquete es la versión {found}, no la {expected}').format(
+                found=fields.get('Version'), expected=version))
         os.chmod(path, 0o644)
     except BaseException:
         path.unlink(missing_ok=True)

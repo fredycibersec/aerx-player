@@ -9,6 +9,7 @@ from gi.repository import (
 )
 
 from aerx.core import netsafe
+from aerx.i18n import _
 
 log = logging.getLogger('aerx')
 
@@ -23,7 +24,7 @@ class DesktopMixin:
             return
         if playing and not self._inhibit_cookie:
             self._inhibit_cookie = app.inhibit(
-                self, Gtk.ApplicationInhibitFlags.SUSPEND, 'Reproduciendo audio')
+                self, Gtk.ApplicationInhibitFlags.SUSPEND, _('Reproduciendo audio'))
         elif not playing and self._inhibit_cookie:
             app.uninhibit(self._inhibit_cookie)
             self._inhibit_cookie = 0

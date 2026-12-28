@@ -13,35 +13,37 @@ ventana de atajos, así que no pueden desincronizarse.
 from gi.repository import Adw, Gdk, Gtk
 
 from aerx.ui.window.speed import SKIP_BACK_S, SKIP_FORWARD_S
+from aerx.i18n import _
 
 _MODS = (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK
          | Gdk.ModifierType.SUPER_MASK | Gdk.ModifierType.SHIFT_MASK)
 
 # (sección, [(título, aceleradores, método, in_text)])
 SHORTCUTS = (
-    ('Reproducción', (
-        ('Reproducir o pausar', ('space', '<Control>space'), '_sc_play_pause', False),
-        ('Detener', ('s',), '_sc_stop', False),
-        (f'Anterior (en podcasts, retroceder {SKIP_BACK_S} s)',
+    (_('Reproducción'), (
+        (_('Reproducir o pausar'), ('space', '<Control>space'), '_sc_play_pause', False),
+        (_('Detener'), ('s',), '_sc_stop', False),
+        (_('Anterior (en podcasts, retroceder {seconds} s)').format(seconds=SKIP_BACK_S),
          ('Left', '<Control>Left'), '_sc_prev', False),
-        (f'Siguiente (en podcasts, avanzar {SKIP_FORWARD_S} s)',
+        (_('Siguiente (en podcasts, avanzar {seconds} s)').format(seconds=SKIP_FORWARD_S),
          ('Right', '<Control>Right'), '_sc_next', False),
-        ('Subir el volumen', ('<Control>Up',), '_sc_volume_up', True),
-        ('Bajar el volumen', ('<Control>Down',), '_sc_volume_down', True),
-        ('Silenciar', ('m',), '_sc_mute', False),
-        ('Velocidad del podcast: más lenta / más rápida', ('less', 'greater'), '_sc_speed', False),
+        (_('Subir el volumen'), ('<Control>Up',), '_sc_volume_up', True),
+        (_('Bajar el volumen'), ('<Control>Down',), '_sc_volume_down', True),
+        (_('Silenciar'), ('m',), '_sc_mute', False),
+        (_('Velocidad del podcast: más lenta / más rápida'), ('less', 'greater'),
+         '_sc_speed', False),
     )),
-    ('Radio y sonido', (
-        ('Grabar la emisora o detener la grabación', ('<Control>r',), '_sc_record', True),
-        ('Canciones escuchadas', ('<Control>h',), '_sc_history', True),
-        ('Ecualizador', ('<Control>e',), '_sc_equalizer', True),
+    (_('Radio y sonido'), (
+        (_('Grabar la emisora o detener la grabación'), ('<Control>r',), '_sc_record', True),
+        (_('Canciones escuchadas'), ('<Control>h',), '_sc_history', True),
+        (_('Ecualizador'), ('<Control>e',), '_sc_equalizer', True),
     )),
-    ('General', (
-        ('Buscar emisoras, géneros o podcasts', ('<Control>f',), '_sc_search', True),
-        ('Reproductor compacto', ('<Control>m',), '_sc_mini', True),
-        ('Ajustes', ('<Control>comma',), '_sc_settings', True),
-        ('Atajos de teclado', ('<Control>question', 'F1'), '_sc_help', True),
-        ('Cerrar', ('<Control>w', '<Control>q'), '_sc_close', True),
+    (_('General'), (
+        (_('Buscar emisoras, géneros o podcasts'), ('<Control>f',), '_sc_search', True),
+        (_('Reproductor compacto'), ('<Control>m',), '_sc_mini', True),
+        (_('Ajustes'), ('<Control>comma',), '_sc_settings', True),
+        (_('Atajos de teclado'), ('<Control>question', 'F1'), '_sc_help', True),
+        (_('Cerrar'), ('<Control>w', '<Control>q'), '_sc_close', True),
     )),
 )
 
@@ -216,7 +218,7 @@ class ShortcutsMixin:
         scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
         scroll.set_child(grid)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        box.append(Adw.HeaderBar(title_widget=Adw.WindowTitle(title='Atajos de teclado')))
+        box.append(Adw.HeaderBar(title_widget=Adw.WindowTitle(title=_('Atajos de teclado'))))
         box.append(scroll)
         win = Adw.Window(transient_for=self, modal=True, content=box,
                          default_width=560, default_height=600)

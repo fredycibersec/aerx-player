@@ -11,6 +11,8 @@ from xml.sax.saxutils import quoteattr
 
 from . import netsafe
 
+from aerx.i18n import _
+
 try:
     from defusedxml import ElementTree as ET
 except ImportError:  # mismo criterio que podcasts.py
@@ -37,16 +39,16 @@ def parse_opml(data) -> list[dict]:
     if isinstance(data, str):
         data = data.encode('utf-8')
     if len(data) > MAX_OPML_BYTES:
-        raise ValueError('el fichero es demasiado grande')
+        raise ValueError(_('el fichero es demasiado grande'))
     try:
         root = ET.fromstring(data)
     except Exception as exc:
-        raise ValueError(f'no es un XML válido ({exc})') from None
+        raise ValueError(_('no es un XML válido ({error})').format(error=exc)) from None
     if root.tag.lower() != 'opml':
-        raise ValueError('no es un fichero OPML')
+        raise ValueError(_('no es un fichero OPML'))
     body = root.find('body')
     if body is None:
-        raise ValueError('el OPML no tiene <body>')
+        raise ValueError(_('el OPML no tiene <body>'))
 
     feeds, seen = [], set()
     for el in body.iter('outline'):
@@ -65,9 +67,11 @@ def parse_opml(data) -> list[dict]:
     return feeds
 
 
-def build_opml(subscriptions, title: str = 'Suscripciones de ÆRx Player',
+def build_opml(subscriptions, title: str | None = None,
                now: datetime.datetime | None = None) -> str:
     """OPML 2.0 con una entrada por suscripción que tenga feed http(s)."""
+    if title is None:
+        title = _('Suscripciones de ÆRx Player')
     now = now or datetime.datetime.now(datetime.timezone.utc)
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',

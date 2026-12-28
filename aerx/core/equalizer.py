@@ -6,28 +6,31 @@ las etiquetas usan los valores nominales habituales (31 Hz, 62 Hz…).
 
 import math
 
+from aerx.i18n import N_
+
 BANDS_HZ = (29, 59, 119, 237, 474, 947, 1889, 3770, 7523, 15011)
 BAND_LABELS = ('31', '62', '125', '250', '500', '1k', '2k', '4k', '8k', '16k')
 GAIN_MIN, GAIN_MAX = -12.0, 12.0
 FLAT = (0.0,) * len(BANDS_HZ)
 
-# Nombre visible → ganancias en dB. «Plano» primero: es el valor por defecto.
+# Nombre (en español: es el identificador; la interfaz lo muestra con _())
+# → ganancias en dB. «Plano» primero: es el valor por defecto.
 PRESETS = {
-    'Plano':            FLAT,
-    'Graves potentes':  (6, 5, 4, 2, 0, 0, 0, 0, 0, 0),
-    'Menos graves':     (-6, -5, -3, -1, 0, 0, 0, 0, 0, 0),
-    'Agudos brillantes': (0, 0, 0, 0, 0, 1, 2, 4, 5, 6),
-    'Voz y podcasts':   (-4, -3, -1, 1, 3, 4, 4, 3, 1, 0),
-    'Rock':             (4, 3, 2, 0, -1, -1, 1, 3, 4, 4),
-    'Pop':              (-1, 1, 3, 4, 3, 0, -1, -1, 1, 2),
-    'Jazz':             (3, 2, 1, 2, -1, -1, 0, 1, 2, 3),
-    'Clásica':          (3, 2, 1, 0, 0, 0, -1, 1, 2, 3),
-    'Electrónica':      (5, 4, 1, 0, -2, 1, 0, 1, 4, 5),
-    'Acústica':         (3, 3, 2, 1, 1, 1, 2, 2, 2, 1),
-    'Volumen bajo':     (5, 4, 2, 0, -1, 0, 0, 2, 4, 5),
+    N_('Plano'):            FLAT,
+    N_('Graves potentes'):  (6, 5, 4, 2, 0, 0, 0, 0, 0, 0),
+    N_('Menos graves'):     (-6, -5, -3, -1, 0, 0, 0, 0, 0, 0),
+    N_('Agudos brillantes'): (0, 0, 0, 0, 0, 1, 2, 4, 5, 6),
+    N_('Voz y podcasts'):   (-4, -3, -1, 1, 3, 4, 4, 3, 1, 0),
+    N_('Rock'):             (4, 3, 2, 0, -1, -1, 1, 3, 4, 4),
+    N_('Pop'):              (-1, 1, 3, 4, 3, 0, -1, -1, 1, 2),
+    N_('Jazz'):             (3, 2, 1, 2, -1, -1, 0, 1, 2, 3),
+    N_('Clásica'):          (3, 2, 1, 0, 0, 0, -1, 1, 2, 3),
+    N_('Electrónica'):      (5, 4, 1, 0, -2, 1, 0, 1, 4, 5),
+    N_('Acústica'):         (3, 3, 2, 1, 1, 1, 2, 2, 2, 1),
+    N_('Volumen bajo'):     (5, 4, 2, 0, -1, 0, 0, 2, 4, 5),
 }
-DEFAULT_PRESET = 'Plano'
-CUSTOM = 'Personalizado'
+DEFAULT_PRESET = N_('Plano')
+CUSTOM = N_('Personalizado')
 
 
 def clamp_gains(values) -> tuple:

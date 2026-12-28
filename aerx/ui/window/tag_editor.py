@@ -11,6 +11,7 @@ from gi.repository import (
 from aerx.ui.common import _pixbuf_from_bytes, a11y_label
 from aerx.core import cover_lookup
 from aerx.core import metadata as meta_mod
+from aerx.i18n import _
 
 
 class TagEditorMixin:
@@ -18,9 +19,9 @@ class TagEditorMixin:
 
     def _on_edit_mp3_tags(self, row):
         tags = row.tags
-        dialog = Adw.MessageDialog(transient_for=self, heading='Editar etiquetas')
-        dialog.add_response('cancel', 'Cancelar')
-        dialog.add_response('save', 'Guardar')
+        dialog = Adw.MessageDialog(transient_for=self, heading=_('Editar etiquetas'))
+        dialog.add_response('cancel', _('Cancelar'))
+        dialog.add_response('save', _('Guardar'))
         dialog.set_response_appearance('save', Adw.ResponseAppearance.SUGGESTED)
         dialog.set_default_response('save')
 
@@ -39,9 +40,9 @@ class TagEditorMixin:
 
         cover_btns = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         cover_btns.set_valign(Gtk.Align.CENTER)
-        choose_btn = Gtk.Button(label='Elegir imagen…')
+        choose_btn = Gtk.Button(label=_('Elegir imagen…'))
         cover_btns.append(choose_btn)
-        auto_btn = Gtk.Button(label='Buscar carátula e info…')
+        auto_btn = Gtk.Button(label=_('Buscar carátula e info…'))
         cover_btns.append(auto_btn)
         status_lbl = Gtk.Label(label='')
         status_lbl.add_css_class('caption')
@@ -68,10 +69,10 @@ class TagEditorMixin:
             form.append(row_box)
             return entry
 
-        title_e  = _labeled_entry('Título',      tags.get('title') or Path(row.path).stem)
-        artist_e = _labeled_entry('Artista',     tags.get('artist', ''))
-        album_e  = _labeled_entry('Álbum',       tags.get('album', ''))
-        track_e  = _labeled_entry('Nº de pista', tags.get('track', ''))
+        title_e  = _labeled_entry(_('Título'),      tags.get('title') or Path(row.path).stem)
+        artist_e = _labeled_entry(_('Artista'),     tags.get('artist', ''))
+        album_e  = _labeled_entry(_('Álbum'),       tags.get('album', ''))
+        track_e  = _labeled_entry(_('Nº de pista'), tags.get('track', ''))
 
         dialog.set_extra_child(form)
 
@@ -88,9 +89,9 @@ class TagEditorMixin:
 
         def _on_choose_cover(_btn):
             file_dialog = Gtk.FileDialog()
-            file_dialog.set_title('Elegir imagen de carátula')
+            file_dialog.set_title(_('Elegir imagen de carátula'))
             img_filter = Gtk.FileFilter()
-            img_filter.set_name('Imágenes')
+            img_filter.set_name(_('Imágenes'))
             for ext in ('*.jpg', '*.jpeg', '*.png', '*.webp'):
                 img_filter.add_pattern(ext)
             filters = Gio.ListStore.new(Gtk.FileFilter)
@@ -119,15 +120,15 @@ class TagEditorMixin:
 
         def _on_auto_search(_btn):
             auto_btn.set_sensitive(False)
-            status_lbl.set_text('Buscando…')
+            status_lbl.set_text(_('Buscando…'))
 
             def _cb(result, error):
                 def _apply():
                     auto_btn.set_sensitive(True)
                     if error:
-                        status_lbl.set_text('Error en la búsqueda')
+                        status_lbl.set_text(_('Error en la búsqueda'))
                     elif not result:
-                        status_lbl.set_text('Sin resultados')
+                        status_lbl.set_text(_('Sin resultados'))
                     else:
                         if result.get('title') and not title_e.get_text().strip():
                             title_e.set_text(result['title'])
@@ -137,7 +138,7 @@ class TagEditorMixin:
                             album_e.set_text(result['album'])
                         if result.get('cover_data'):
                             _apply_cover(result['cover_data'], result.get('cover_mime', 'image/jpeg'))
-                        status_lbl.set_text('Datos encontrados')
+                        status_lbl.set_text(_('Datos encontrados'))
                     return GLib.SOURCE_REMOVE
                 GLib.idle_add(_apply)
 
@@ -185,7 +186,7 @@ class TagEditorMixin:
     def _on_tags_saved(self, row, error, title, artist, album, track, cover_data,
                         editing_current_track=False, was_playing=False):
         if error:
-            self._toast_overlay.add_toast(Adw.Toast(title=f'No se pudo guardar: {error}'))
+            self._toast_overlay.add_toast(Adw.Toast(title=_('No se pudo guardar: {error}').format(error=error)))
             return GLib.SOURCE_REMOVE
 
         new_tags = dict(row.tags)
@@ -209,8 +210,8 @@ class TagEditorMixin:
                 self._cover_image.set_pixel_size(160)
             self._update_cover_display_mode()
             chips = {}
-            if album: chips['Álbum'] = album
-            if track: chips['Pista'] = track
+            if album: chips[_('Álbum')] = album
+            if track: chips[_('Pista')] = track
             self._update_meta_chips(chips)
             if was_playing:
                 # Recargar el fichero (ya reescrito) desde el principio
@@ -218,7 +219,7 @@ class TagEditorMixin:
                 self._player.play(uri)
 
         self._save_mp3_cache_now()
-        toast = Adw.Toast(title='Etiquetas guardadas')
+        toast = Adw.Toast(title=_('Etiquetas guardadas'))
         toast.set_timeout(2)
         self._toast_overlay.add_toast(toast)
         return GLib.SOURCE_REMOVE

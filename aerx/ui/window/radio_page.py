@@ -7,9 +7,10 @@ from gi.repository import (
 )
 
 from aerx.ui.common import a11y_label
-from aerx.ui.rows import GenreHeaderRow, StationRow
+from aerx.ui.rows import NO_GENRE, GenreHeaderRow, StationRow
 from aerx.storage import load_stations_file
 from aerx.core import netsafe, radio_browser
+from aerx.i18n import _
 
 log = logging.getLogger('aerx')
 
@@ -25,32 +26,32 @@ class RadioPageMixin:
         search_bar.set_margin_bottom(4)
 
         self._radio_search = Gtk.SearchEntry()
-        self._radio_search.set_placeholder_text('Buscar emisora…')
-        a11y_label(self._radio_search, 'Buscar emisora')
+        self._radio_search.set_placeholder_text(_('Buscar emisora…'))
+        a11y_label(self._radio_search, _('Buscar emisora'))
         self._radio_search.set_hexpand(True)
         self._radio_search.connect('search-changed', self._filter_stations)
         search_bar.append(self._radio_search)
 
         add_btn = Gtk.Button()
         add_btn.set_icon_name('m3-add-symbolic')
-        add_btn.set_tooltip_text('Añadir emisora manualmente')
+        add_btn.set_tooltip_text(_('Añadir emisora manualmente'))
         add_btn.add_css_class('flat')
         add_btn.connect('clicked', self._on_add_station)
         search_bar.append(add_btn)
 
         fav_menu_btn = Gtk.MenuButton()
         fav_menu_btn.set_icon_name('m3-save-symbolic')
-        fav_menu_btn.set_tooltip_text('Exportar / Importar favoritos')
+        fav_menu_btn.set_tooltip_text(_('Exportar / Importar favoritos'))
         fav_menu_btn.add_css_class('flat')
         fav_popover = Gtk.Popover()
         fav_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         fav_box.set_margin_start(8); fav_box.set_margin_end(8)
         fav_box.set_margin_top(8);   fav_box.set_margin_bottom(8)
-        exp_btn = Gtk.Button(label='Exportar favoritos')
+        exp_btn = Gtk.Button(label=_('Exportar favoritos'))
         exp_btn.add_css_class('flat')
         exp_btn.connect('clicked', lambda b: (fav_popover.popdown(), self._on_export_favorites(b)))
         fav_box.append(exp_btn)
-        imp_btn = Gtk.Button(label='Importar favoritos')
+        imp_btn = Gtk.Button(label=_('Importar favoritos'))
         imp_btn.add_css_class('flat')
         imp_btn.connect('clicked', lambda b: (fav_popover.popdown(), self._on_import_favorites(b)))
         fav_box.append(imp_btn)
@@ -90,7 +91,7 @@ class RadioPageMixin:
             if isinstance(row, GenreHeaderRow):
                 return (row.genre.lower(), 0, '')
             if isinstance(row, StationRow):
-                genre = (row.station.get('genre', '') or 'Sin género').lower()
+                genre = (row.station.get('genre', '') or NO_GENRE).lower()
                 return (genre, 1, row.station.get('name', '').lower())
             return ('~', 0, '')
 
@@ -112,7 +113,7 @@ class RadioPageMixin:
         if not netsafe.is_remote_url(station.get('url')):
             log.warning('Emisora descartada por URL no válida: %r', station.get('name'))
             return
-        genre = station.get('genre', '') or 'Sin género'
+        genre = station.get('genre', '') or NO_GENRE
         if genre not in self._genre_headers:
             header = GenreHeaderRow(genre, self._toggle_genre_collapse)
             self._genre_headers[genre] = header
@@ -161,7 +162,7 @@ class RadioPageMixin:
             desc  = str(row.station.get('description', '')).lower()
             return query in name or query in genre or query in tags or query in desc
 
-        section = row.station.get('genre', '') or 'Sin género'
+        section = row.station.get('genre', '') or NO_GENRE
         return section not in self._collapsed_genres
     def _filter_stations(self, _widget):
         self._radio_list.invalidate_filter()

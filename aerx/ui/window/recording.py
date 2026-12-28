@@ -11,6 +11,7 @@ from gi.repository import Gtk, Gdk, GLib, Adw
 
 from aerx.core.recorder import StreamRecorder
 from aerx.formatting import fmt_time
+from aerx.i18n import _, ngettext
 
 RECORDINGS_FOLDER = 'ÆRx Grabaciones'
 
@@ -48,13 +49,14 @@ class RecordingMixin:
         if active:
             label = _fmt_secs(rec.elapsed)
             title = rec.current_title
-            tip = 'Detener la grabación' + (f'\nGrabando: {title}' if title else '')
+            tip = (_('Detener la grabación\nGrabando: {title}').format(title=title) if title
+                   else _('Detener la grabación'))
             self._record_label.set_text(label)
             self._record_btn.update_property(
-                [Gtk.AccessibleProperty.LABEL], [f'Detener la grabación ({label})'])
+                [Gtk.AccessibleProperty.LABEL], [_('Detener la grabación ({time})').format(time=label)])
             self._record_btn.add_css_class('error')
         else:
-            tip = 'Grabar la emisora'
+            tip = _('Grabar la emisora')
             self._record_btn.update_property([Gtk.AccessibleProperty.LABEL], [tip])
             self._record_btn.remove_css_class('error')
         self._record_label.set_visible(active)
@@ -70,14 +72,14 @@ class RecordingMixin:
         station = self._current_station
         if not (self._is_radio and self._radio_live and station):
             self._toast_overlay.add_toast(
-                Adw.Toast(title='Pon una emisora para poder grabarla'))
+                Adw.Toast(title=_('Pon una emisora para poder grabarla')))
             return
         try:
             rec = StreamRecorder(station.get('url', ''), recordings_dir(),
                                  station.get('name', ''), self._on_recorder_event,
                                  split=self._config.get('record_split', True))
         except ValueError as e:
-            self._toast_overlay.add_toast(Adw.Toast(title=f'No se puede grabar: {e}'))
+            self._toast_overlay.add_toast(Adw.Toast(title=_('No se puede grabar: {error}').format(error=e)))
             return
         self._recorder = rec
         rec.start()
@@ -110,16 +112,18 @@ class RecordingMixin:
     def _handle_recorder_event(self, kind, info):
         if kind == 'error':
             self._toast_overlay.add_toast(
-                Adw.Toast(title=f"Grabación detenida: {info['message']}"))
+                Adw.Toast(title=_('Grabación detenida: {message}').format(
+                    message=info['message'])))
             self._stop_recording()
         elif kind == 'stopped':
             files = info['files']
             if files:
                 n = len(files)
                 toast = Adw.Toast(
-                    title=f"Grabación guardada ({n} archivo{'s' if n != 1 else ''}, "
-                          f"{_fmt_secs(info['seconds'])})")
-                toast.set_button_label('Abrir carpeta')
+                    title=ngettext('Grabación guardada ({n} archivo, {duration})',
+                                   'Grabación guardada ({n} archivos, {duration})', n).format(
+                        n=n, duration=_fmt_secs(info['seconds'])))
+                toast.set_button_label(_('Abrir carpeta'))
                 folder = files[-1].parent
                 toast.connect('button-clicked', lambda _t: self._open_folder(folder))
                 self._toast_overlay.add_toast(toast)

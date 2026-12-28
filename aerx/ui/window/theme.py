@@ -8,6 +8,7 @@ from gi.repository import (
 
 from aerx.paths import DATA_DIR
 from aerx.storage import save_config
+from aerx.i18n import N_
 
 
 class ThemeMixin:
@@ -57,8 +58,10 @@ class ThemeMixin:
     # Esquemas de color (paletas M3 completas). 'aerx' sigue el selector
     # Tema (claro/oscuro/sistema); el resto son paletas "fijas" de temas de
     # editor/terminal conocidos, con un único look independiente del Tema.
+    # Las etiquetas se traducen al mostrarlas (settings.py); los nombres
+    # propios de las paletas no se traducen, por eso no llevan N_().
     COLOR_SCHEMES = {
-        'aerx':                 {'label': 'ÆRx (predeterminado)',
+        'aerx':                 {'label': N_('ÆRx (predeterminado)'),
                                   'light': 'style-m3-light.css', 'dark': 'style-m3-dark.css'},
         'dracula':              {'label': 'Dracula',             'fixed': 'schemes/dracula.css'},
         'tokyo-night':          {'label': 'Tokyo Night',         'fixed': 'schemes/tokyo-night.css'},

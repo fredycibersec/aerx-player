@@ -10,6 +10,7 @@ from aerx.ui.rows import Mp3Row
 from aerx.ui.visualizer import SpectrumVisualizer
 from aerx.ui.common import a11y_label, _MINI_HALO_GEOMETRY, _MINI_WINDOW_SIZE, _NORMAL_MIN_SIZE
 from aerx.storage import save_config
+from aerx.i18n import _
 
 
 class NowPlayingMixin:
@@ -46,7 +47,7 @@ class NowPlayingMixin:
         info_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         info_box.set_halign(Gtk.Align.CENTER)
 
-        self._title_label = Gtk.Label(label='Sin reproducir')
+        self._title_label = Gtk.Label(label=_('Sin reproducir'))
         self._title_label.add_css_class('title-2')
         self._title_label.set_wrap(True)
         self._title_label.set_justify(Gtk.Justification.CENTER)
@@ -135,7 +136,7 @@ class NowPlayingMixin:
         art_wrap.set_halign(Gtk.Align.CENTER)
         content.append(art_wrap)
 
-        self._mini_title_label = Gtk.Label(label='Sin reproducir')
+        self._mini_title_label = Gtk.Label(label=_('Sin reproducir'))
         self._mini_title_label.add_css_class('title-2')
         self._mini_title_label.set_wrap(True)
         self._mini_title_label.set_justify(Gtk.Justification.CENTER)
@@ -156,7 +157,7 @@ class NowPlayingMixin:
         self._mini_prev_btn = Gtk.Button()
         self._mini_prev_btn.set_icon_name('m3-skip-previous-symbolic')
         self._mini_prev_btn.add_css_class('circular')
-        self._mini_prev_btn.set_tooltip_text('Anterior')
+        self._mini_prev_btn.set_tooltip_text(_('Anterior'))
         self._mini_prev_btn.connect('clicked', self._on_prev_track)
         transport.append(self._mini_prev_btn)
 
@@ -166,14 +167,14 @@ class NowPlayingMixin:
         self._mini_play_btn.add_css_class('suggested-action')
         self._mini_play_btn.add_css_class('m3-fab')
         self._mini_play_btn.set_size_request(56, 56)
-        self._mini_play_btn.set_tooltip_text('Reproducir')
+        self._mini_play_btn.set_tooltip_text(_('Reproducir'))
         self._mini_play_btn.connect('clicked', self._on_play_pause)
         transport.append(self._mini_play_btn)
 
         self._mini_next_btn = Gtk.Button()
         self._mini_next_btn.set_icon_name('m3-skip-next-symbolic')
         self._mini_next_btn.add_css_class('circular')
-        self._mini_next_btn.set_tooltip_text('Siguiente')
+        self._mini_next_btn.set_tooltip_text(_('Siguiente'))
         self._mini_next_btn.connect('clicked', self._on_next_track)
         transport.append(self._mini_next_btn)
 
@@ -194,7 +195,7 @@ class NowPlayingMixin:
         self._mini_seek_bar.set_hexpand(True)
         self._mini_seek_bar.set_draw_value(False)
         self._mini_seek_bar.add_css_class('m3-wavy')
-        a11y_label(self._mini_seek_bar, 'Posición de reproducción')
+        a11y_label(self._mini_seek_bar, _('Posición de reproducción'))
         self._mini_seek_bar.connect('change-value', self._on_seek)
         self._mini_progress_box.append(self._mini_seek_bar)
 
@@ -250,7 +251,7 @@ class NowPlayingMixin:
             if self._sidebar_btn:
                 self._sidebar_btn.set_visible(False)
             self._mini_btn.set_icon_name('m3-open-in-full-symbolic')
-            self._mini_btn.set_tooltip_text('Volver al modo completo')
+            self._mini_btn.set_tooltip_text(_('Volver al modo completo'))
             self._refresh_cover_backgrounds()
             # El mínimo normal (480x500) impediría encoger la ventana por
             # debajo de eso, así que hay que bajarlo también al tamaño mini.
@@ -265,7 +266,7 @@ class NowPlayingMixin:
             if self._sidebar_btn:
                 self._sidebar_btn.set_visible(True)
             self._mini_btn.set_icon_name('m3-picture-in-picture-symbolic')
-            self._mini_btn.set_tooltip_text('Modo mini')
+            self._mini_btn.set_tooltip_text(_('Modo mini'))
             if self._normal_win_size:
                 self.set_default_size(*self._normal_win_size)
     # ── UI helpers ─────────────────────────────────────────────────────────────
@@ -291,7 +292,9 @@ class NowPlayingMixin:
                 chip.set_halign(Gtk.Align.CENTER)
             else:
                 chip.set_halign(Gtk.Align.END if i == 0 else Gtk.Align.START)
-            k = Gtk.Label(label=key + ':')
+            # La clave llega ya traducida; los dos puntos van con ella porque
+            # hay idiomas que los separan con un espacio.
+            k = Gtk.Label(label=_('{label}:').format(label=key))
             k.add_css_class('caption')
             k.add_css_class('dim-label')
             chip.append(k)

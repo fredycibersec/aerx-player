@@ -78,6 +78,8 @@ modules:
       - find aerx -name '*.py' -not -path '*/__pycache__/*'
         -exec install -Dm644 {} "${FLATPAK_DEST}/share/aerx-player/{}" \;
       - cp -r data "${FLATPAK_DEST}/share/aerx-player/data"
+      - install -d "${FLATPAK_DEST}/share/aerx-player/po"
+      - install -m644 po/*.po "${FLATPAK_DEST}/share/aerx-player/po/"
       - install -Dm755 packaging/flatpak/aerx-player.sh "${FLATPAK_DEST}/bin/aerx-player"
       - sed -e 's|^Exec=.*|Exec=aerx-player|' -e '/^TryExec=/d' -e 's|^Icon=.*|Icon=es.aerx.player|'
         aerx-player.desktop > es.aerx.player.desktop

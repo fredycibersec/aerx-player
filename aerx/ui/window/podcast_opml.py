@@ -8,21 +8,22 @@ from gi.repository import Gtk, Adw, Gio, GLib
 
 from aerx.core import opml, podcasts
 from aerx.storage import save_podcasts_data
+from aerx.i18n import _, ngettext
 
 
 class PodcastOpmlMixin:
     def _build_podcast_opml_button(self) -> Gtk.Widget:
         btn = Gtk.MenuButton()
         btn.set_icon_name('m3-more-vert-symbolic')
-        btn.set_tooltip_text('Importar o exportar suscripciones')
+        btn.set_tooltip_text(_('Importar o exportar suscripciones'))
         btn.update_property([Gtk.AccessibleProperty.LABEL],
-                            ['Importar o exportar suscripciones (OPML)'])
+                            [_('Importar o exportar suscripciones (OPML)')])
         btn.add_css_class('flat')
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         popover = Gtk.Popover()
-        for label, handler in (('Importar OPML…', self._on_import_opml),
-                               ('Exportar OPML…', self._on_export_opml)):
+        for label, handler in ((_('Importar OPML…'), self._on_import_opml),
+                               (_('Exportar OPML…'), self._on_export_opml)):
             item = Gtk.Button(label=label)
             item.add_css_class('flat')
             item.get_child().set_xalign(0)
@@ -48,10 +49,10 @@ class PodcastOpmlMixin:
     def _on_export_opml(self):
         if not self._podcasts_data.get('subscriptions'):
             self._toast_overlay.add_toast(
-                Adw.Toast(title='No hay suscripciones para exportar'))
+                Adw.Toast(title=_('No hay suscripciones para exportar')))
             return
         dialog = Gtk.FileDialog()
-        dialog.set_title('Exportar suscripciones')
+        dialog.set_title(_('Exportar suscripciones'))
         dialog.set_initial_name('podcasts_aerx.opml')
         dialog.set_filters(self._opml_filters())
         dialog.save(self, None, self._on_export_opml_finish)
@@ -65,16 +66,17 @@ class PodcastOpmlMixin:
         try:
             with open(gfile.get_path(), 'w', encoding='utf-8') as f:
                 f.write(opml.build_opml(subs))
-            msg = f'{len(subs)} suscripciones exportadas'
+            msg = ngettext('{count} suscripción exportada', '{count} suscripciones exportadas',
+                           len(subs)).format(count=len(subs))
         except (OSError, TypeError) as e:
-            msg = f'Error al exportar: {e}'
+            msg = _('Error al exportar: {error}').format(error=e)
         self._toast_overlay.add_toast(Adw.Toast(title=msg))
 
     # ── Importar ─────────────────────────────────────────────────────────────
 
     def _on_import_opml(self):
         dialog = Gtk.FileDialog()
-        dialog.set_title('Importar suscripciones')
+        dialog.set_title(_('Importar suscripciones'))
         dialog.set_filters(self._opml_filters())
         dialog.open(self, None, self._on_import_opml_finish)
 
@@ -86,11 +88,11 @@ class PodcastOpmlMixin:
         try:
             path = gfile.get_path()
             if os.path.getsize(path) > opml.MAX_OPML_BYTES:
-                raise ValueError('el fichero es demasiado grande')
+                raise ValueError(_('el fichero es demasiado grande'))
             with open(path, 'rb') as f:
                 feeds = opml.parse_opml(f.read())
         except (OSError, TypeError, ValueError) as e:
-            self._toast_overlay.add_toast(Adw.Toast(title=f'Error al importar: {e}'))
+            self._toast_overlay.add_toast(Adw.Toast(title=_('Error al importar: {error}').format(error=e)))
             return
         self._import_podcast_feeds(feeds)
 
@@ -107,14 +109,19 @@ class PodcastOpmlMixin:
             subs.append(sub)
             new.append(sub)
         if not feeds:
-            msg = 'El fichero no contiene podcasts'
+            msg = _('El fichero no contiene podcasts')
         elif not new:
-            msg = 'Ya sigues todos los podcasts del fichero'
+            msg = _('Ya sigues todos los podcasts del fichero')
         else:
-            msg = f'{len(new)} podcasts importados'
-            skipped = len(feeds) - len(new)
+            imported = len(new)
+            skipped = len(feeds) - imported
             if skipped:
-                msg += f' ({skipped} ya los seguías)'
+                msg = ngettext('{imported} podcast importado ({skipped} ya los seguías)',
+                               '{imported} podcasts importados ({skipped} ya los seguías)',
+                               imported).format(imported=imported, skipped=skipped)
+            else:
+                msg = ngettext('{imported} podcast importado', '{imported} podcasts importados',
+                               imported).format(imported=imported)
         self._toast_overlay.add_toast(Adw.Toast(title=msg))
         if new:
             self._save_podcasts_async()

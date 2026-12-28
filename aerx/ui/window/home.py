@@ -9,6 +9,7 @@ from gi.repository import (
 from aerx.paths import DATA_DIR
 from aerx.ui.common import _pixbuf_from_bytes
 from aerx.core import radio_browser
+from aerx.i18n import _
 
 
 class HomeMixin:
@@ -60,13 +61,13 @@ class HomeMixin:
         hero_text.set_halign(Gtk.Align.START)
         hero_text.set_margin_start(20); hero_text.set_margin_bottom(16)
 
-        greeting = Gtk.Label(label='Buenas vibras')
+        greeting = Gtk.Label(label=_('Buenas vibras'))
         greeting.add_css_class('title-1')
         greeting.add_css_class('m3-hero-title')
         greeting.set_xalign(0)
         hero_text.append(greeting)
 
-        subtitle = Gtk.Label(label='Radio y Audio, sin fronteras.')
+        subtitle = Gtk.Label(label=_('Radio y Audio, sin fronteras.'))
         subtitle.add_css_class('body')
         subtitle.add_css_class('m3-hero-subtitle')
         subtitle.set_xalign(0)
@@ -75,7 +76,7 @@ class HomeMixin:
         hero.add_overlay(hero_text)
         box.append(hero)
 
-        section_lbl = Gtk.Label(label='Emisoras destacadas')
+        section_lbl = Gtk.Label(label=_('Emisoras destacadas'))
         section_lbl.add_css_class('heading')
         section_lbl.set_xalign(0)
         section_lbl.set_margin_bottom(8)

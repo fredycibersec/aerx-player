@@ -17,6 +17,8 @@ import time
 from pathlib import Path
 from typing import Callable
 
+from aerx.i18n import _
+
 from . import netsafe
 
 log = logging.getLogger(__name__)
@@ -52,7 +54,7 @@ def safe_filename(text: str, limit: int = MAX_NAME) -> str:
     caracteres reservados, sin puntos o espacios al principio/final."""
     name = _BAD_CHARS.sub(' ', text or '')
     name = ' '.join(name.split()).strip(' .')
-    return name[:limit].rstrip(' .') or 'sin título'
+    return name[:limit].rstrip(' .') or _('sin título')
 
 
 def format_for(content_type: str, url: str = '') -> tuple[str, bool]:
@@ -60,7 +62,7 @@ def format_for(content_type: str, url: str = '') -> tuple[str, bool]:
     Lanza RecordingError si es una lista de reproducción, HLS o HTML."""
     ctype = (content_type or '').split(';')[0].strip().lower()
     if any(bad in ctype for bad in _NOT_RECORDABLE):
-        raise RecordingError('esta emisora no emite un stream que se pueda grabar')
+        raise RecordingError(_('esta emisora no emite un stream que se pueda grabar'))
     if ctype in _FORMATS:
         return _FORMATS[ctype]
     suffix = Path(url.split('?')[0]).suffix.lower()
@@ -68,7 +70,8 @@ def format_for(content_type: str, url: str = '') -> tuple[str, bool]:
         return _EXT_FALLBACK[suffix]
     if ctype.startswith('audio/'):
         return '.' + safe_filename(ctype[6:], 8).lower(), False
-    raise RecordingError(f'formato no reconocido ({ctype or "desconocido"})')
+    raise RecordingError(_('formato no reconocido ({content_type})').format(
+        content_type=ctype or _('desconocido')))
 
 
 def parse_stream_title(block: bytes) -> str | None:
@@ -193,7 +196,8 @@ class StreamRecorder:
         except RecordingError as exc:
             error = str(exc)
         except OSError as exc:  # disco lleno, sin permisos…
-            error = f'no se pudo escribir la grabación ({exc.strerror or exc})'
+            error = _('no se pudo escribir la grabación ({error})').format(
+                error=exc.strerror or exc)
         except Exception as exc:  # noqa: BLE001 — se informa al usuario
             log.warning('Grabación interrumpida', exc_info=True)
             error = str(exc)
@@ -215,7 +219,7 @@ class StreamRecorder:
             # y sigue en el mismo archivo.
             retries = 0 if got_audio else retries + 1
             if retries >= MAX_RETRIES:
-                raise RecordingError('la emisora dejó de responder')
+                raise RecordingError(_('la emisora dejó de responder'))
             if self._stop.wait(2 ** (retries + 1)):
                 return
 
@@ -238,7 +242,8 @@ class StreamRecorder:
         got_audio = False
         with resp:
             if resp.status_code >= 400:
-                raise RecordingError(f'la emisora respondió {resp.status_code}')
+                raise RecordingError(_('la emisora respondió {status}').format(
+                    status=resp.status_code))
             netsafe.require_remote(resp.url or self.url)
             ext, splittable = format_for(resp.headers.get('Content-Type', ''), self.url)
             self._ext = ext

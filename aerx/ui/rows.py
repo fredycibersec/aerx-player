@@ -8,11 +8,16 @@ from gi.repository import (
 
 from aerx.ui.common import _pixbuf_from_bytes
 from aerx.formatting import fmt_duration_short, fmt_pub_date
+from aerx.i18n import _
 
 
 # ── Station row widget ─────────────────────────────────────────────────────────
 
-FAV_TIPS = ('Añadir a favoritos', 'Quitar de favoritos')
+# Género de las emisoras que no traen ninguno: se guarda así (en español)
+# y se traduce solo al mostrarlo.
+NO_GENRE = 'Sin género'
+
+FAV_TIPS = (_('Añadir a favoritos'), _('Quitar de favoritos'))
 
 
 class StationRow(Gtk.ListBoxRow):
@@ -176,15 +181,15 @@ class EpisodeRow(Gtk.ListBoxRow):
         self._dl_state = state
         if state == 'downloading':
             self._dl_btn.set_icon_name('m3-sync-symbolic')
-            self._dl_btn.set_tooltip_text('Descargando…')
+            self._dl_btn.set_tooltip_text(_('Descargando…'))
             self._dl_btn.set_sensitive(False)
         elif state == 'done':
             self._dl_btn.set_icon_name('m3-download-done-symbolic')
-            self._dl_btn.set_tooltip_text('Descargado — pulsa para eliminar')
+            self._dl_btn.set_tooltip_text(_('Descargado — pulsa para eliminar'))
             self._dl_btn.set_sensitive(True)
         else:
             self._dl_btn.set_icon_name('m3-download-symbolic')
-            self._dl_btn.set_tooltip_text('Descargar para escuchar sin conexión')
+            self._dl_btn.set_tooltip_text(_('Descargar para escuchar sin conexión'))
             self._dl_btn.set_sensitive(True)
 
     def set_logo_bytes(self, data: bytes):
@@ -218,7 +223,15 @@ class GenreHeaderRow(Gtk.ListBoxRow):
             star_img.add_css_class('warning')
             box.append(star_img)
 
-        lbl = Gtk.Label(label=genre)
+        # El género es un dato (clave de agrupación y de plegado); solo se
+        # traducen los grupos que pone la propia app.
+        if genre == NO_GENRE:
+            shown = _('Sin género')
+        elif genre == 'Favoritas':
+            shown = _('Favoritas')
+        else:
+            shown = genre
+        lbl = Gtk.Label(label=shown)
         lbl.add_css_class('heading')
         lbl.set_hexpand(True)
         lbl.set_xalign(0)
@@ -228,7 +241,7 @@ class GenreHeaderRow(Gtk.ListBoxRow):
         self._arrow = Gtk.Image.new_from_icon_name('m3-expand-more-symbolic')
         box.append(self._arrow)
 
-        self.update_property([Gtk.AccessibleProperty.LABEL], [f'Género {genre}'])
+        self.update_property([Gtk.AccessibleProperty.LABEL], [_('Género {genre}').format(genre=shown)])
         self.update_state([Gtk.AccessibleState.EXPANDED], [True])
 
     def toggle(self):
@@ -278,7 +291,7 @@ class Mp3Row(Gtk.ListBoxRow):
 
         self._edit_btn = Gtk.Button()
         self._edit_btn.set_icon_name('m3-edit-symbolic')
-        self._edit_btn.set_tooltip_text('Editar etiquetas')
+        self._edit_btn.set_tooltip_text(_('Editar etiquetas'))
         self._edit_btn.add_css_class('flat')
         self._edit_btn.add_css_class('circular')
         self._edit_btn.set_valign(Gtk.Align.CENTER)

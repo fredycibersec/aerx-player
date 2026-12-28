@@ -9,6 +9,8 @@ import os
 import threading
 from typing import Callable, Optional
 
+from aerx.i18n import _
+
 try:
     from defusedxml import ElementTree as ET
     HAS_DEFUSEDXML = True
@@ -36,7 +38,7 @@ try:
         for chunk in r.iter_content(chunk_size=65536):
             total += len(chunk)
             if total > max_bytes:
-                raise ValueError(f'respuesta demasiado grande (> {max_bytes} bytes)')
+                raise ValueError(_('respuesta demasiado grande (> {limit} bytes)').format(limit=max_bytes))
             chunks.append(chunk)
         return b''.join(chunks)
 
@@ -66,7 +68,9 @@ try:
                         continue
                     done += len(chunk)
                     if done > _MAX_DOWNLOAD_BYTES:
-                        raise ValueError(f'descarga demasiado grande (> {_MAX_DOWNLOAD_BYTES} bytes)')
+                        raise ValueError(
+                            _('descarga demasiado grande (> {limit} bytes)').format(
+                                limit=_MAX_DOWNLOAD_BYTES))
                     f.write(chunk)
                     if progress_cb:
                         progress_cb(done, total)
@@ -82,7 +86,7 @@ except ImportError:
         with urllib.request.urlopen(req, timeout=10) as r:
             raw = r.read(_MAX_BYTES + 1)
             if len(raw) > _MAX_BYTES:
-                raise ValueError(f'respuesta demasiado grande (> {_MAX_BYTES} bytes)')
+                raise ValueError(_('respuesta demasiado grande (> {limit} bytes)').format(limit=_MAX_BYTES))
             return json.loads(raw)
 
     def _get_bytes(url):
@@ -91,7 +95,7 @@ except ImportError:
         with urllib.request.urlopen(req, timeout=15) as r:
             raw = r.read(_MAX_BYTES + 1)
             if len(raw) > _MAX_BYTES:
-                raise ValueError(f'respuesta demasiado grande (> {_MAX_BYTES} bytes)')
+                raise ValueError(_('respuesta demasiado grande (> {limit} bytes)').format(limit=_MAX_BYTES))
             return raw
 
     def _stream_download(url, dest_path, progress_cb, cancel_event):
@@ -109,7 +113,9 @@ except ImportError:
                         break
                     done += len(chunk)
                     if done > _MAX_DOWNLOAD_BYTES:
-                        raise ValueError(f'descarga demasiado grande (> {_MAX_DOWNLOAD_BYTES} bytes)')
+                        raise ValueError(
+                            _('descarga demasiado grande (> {limit} bytes)').format(
+                                limit=_MAX_DOWNLOAD_BYTES))
                     f.write(chunk)
                     if progress_cb:
                         progress_cb(done, total)
@@ -254,7 +260,7 @@ def download_episode(url: str, dest_path: str, callback: Callable,
             callback(dest_path, None)
         except InterruptedError:
             _remove_partial(dest_path)
-            callback(None, 'cancelado')
+            callback(None, _('cancelado'))
         except Exception as exc:
             _remove_partial(dest_path)
             callback(None, str(exc))

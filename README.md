@@ -53,6 +53,8 @@
 - **Caché persistente** de la lista MP3 y carpeta de música configurable con escaneo recursivo.
 - **Interfaz responsiva** con panel lateral adaptable (`Adw.OverlaySplitView`).
 - **Atajos de teclado** — `Espacio` play/pause (detener/reconectar en radio) · `←/→` anterior/siguiente (±15/30 s en podcasts) · `Ctrl+↑/↓` volumen · `M` silenciar · `<`/`>` velocidad del podcast · `Ctrl+R` grabar · `Ctrl+E` ecualizador · `Ctrl+F` buscar · `Ctrl+M` reproductor compacto. Con `Ctrl+?` o `F1` se abre la lista completa; mientras escribes en el buscador, las teclas sueltas siguen siendo texto.
+- **En varios idiomas** — español, inglés, catalán, gallego y euskera, con selector en Ajustes (por defecto, el del sistema). Añadir uno es crear un fichero `po/<idioma>.po`: ver [po/README.md](po/README.md).
+- **Accesible** — todos los controles tienen nombre para lectores de pantalla (Orca), las barras anuncian posición y volumen, todo se maneja con teclado y la ventana se adapta hasta 480 px de ancho.
 - **Teclas multimedia y controles del escritorio (MPRIS)** — título, artista y carátula en el panel de GNOME/KDE y en la pantalla de bloqueo.
 - **Radio sin cortes** — en directo no hay pausa: el botón detiene y reconecta al punto en directo, y si el stream se corta se reintenta solo (hasta 3 veces).
 - **Recuerda la sesión** — al abrir deja preparada la última emisora o canción y vuelve al modo mini si lo dejaste así.

@@ -1,5 +1,7 @@
 """Formato de duraciones y fechas para mostrar (sin GTK)."""
 
+from aerx.i18n import _
+
 
 
 def fmt_duration_short(seconds: int) -> str:
@@ -15,7 +17,8 @@ def fmt_pub_date(raw: str) -> str:
     import email.utils as _eu
     try:
         dt = _eu.parsedate_to_datetime(raw)
-        return dt.strftime('%d/%m/%Y')
+        # Formato de strftime: cada idioma pone el orden de su fecha.
+        return dt.strftime(_('%d/%m/%Y'))
     except Exception:
         return raw[:16]
 # ── Formatting ─────────────────────────────────────────────────────────────────
@@ -23,6 +26,13 @@ def fmt_pub_date(raw: str) -> str:
 def fmt_time(ns: int) -> str:
     s = ns // 1_000_000_000
     return f'{s // 60}:{s % 60:02d}'
+def decimal_separator() -> str:
+    """Como 'translator-credits': cada .po traduce esta clave por su
+    separador decimal ('.' en inglés); sin traducir, la coma del español."""
+    sep = _('decimal-separator')
+    return ',' if sep == 'decimal-separator' else sep
+
+
 def fmt_rate(rate: float) -> str:
     """Velocidad de reproducción: 1.0 → «1×», 1.75 → «1,75×»."""
-    return f'{rate:g}'.replace('.', ',') + '×'
+    return f'{rate:g}'.replace('.', decimal_separator()) + '×'

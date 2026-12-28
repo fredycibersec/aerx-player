@@ -5,6 +5,7 @@ gi.require_version('Gst', '1.0')
 from gi.repository import Gst, GLib, GObject
 
 from . import equalizer, netsafe
+from aerx.i18n import _
 
 Gst.init(None)
 
@@ -124,8 +125,8 @@ class Player(GObject.Object):
         # solo se le pasan streams http(s) y ficheros locales file://.
         if not netsafe.is_playable_uri(uri):
             self.stop()
-            GLib.idle_add(self.emit, 'error', 'Dirección no permitida: solo se reproducen '
-                                              'URLs http/https y archivos locales.')
+            GLib.idle_add(self.emit, 'error', _('Dirección no permitida: solo se reproducen '
+                                                'URLs http/https y archivos locales.'))
             return
         self._pipeline.set_state(Gst.State.NULL)
         self._pipeline.set_property('uri', uri)
@@ -276,11 +277,11 @@ class Player(GObject.Object):
         # Translate the most common ICY/stream errors to Spanish
         msg = str(err)
         if 'Could not determine type' in msg or 'not enough data' in msg.lower():
-            msg = 'No se pudo determinar el tipo de stream. La emisora puede estar caída o la URL puede haber cambiado.'
+            msg = _('No se pudo determinar el tipo de stream. La emisora puede estar caída o la URL puede haber cambiado.')
         elif 'Could not connect' in msg or 'Connection refused' in msg:
-            msg = 'No se pudo conectar a la emisora. Comprueba tu conexión a internet.'
+            msg = _('No se pudo conectar a la emisora. Comprueba tu conexión a internet.')
         elif 'Not found' in msg or '404' in msg:
-            msg = 'La URL del stream no existe (404). La emisora puede haber cambiado de dirección.'
+            msg = _('La URL del stream no existe (404). La emisora puede haber cambiado de dirección.')
         GLib.idle_add(self.emit, 'error', msg)
 
     # PyGObject cannot auto-convert GstValueArray/GstValueList to Python lists,

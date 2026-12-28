@@ -15,6 +15,7 @@ from aerx.ui.common import a11y_label, _pixbuf_from_bytes
 from aerx.storage import episode_download_path, save_podcasts_data
 from aerx.formatting import fmt_pub_date
 from aerx.core import podcasts, radio_browser
+from aerx.i18n import _
 
 
 class PodcastPageMixin:
@@ -37,8 +38,8 @@ class PodcastPageMixin:
         search_bar.set_margin_start(8); search_bar.set_margin_end(8)
         search_bar.set_margin_top(8);   search_bar.set_margin_bottom(4)
         self._podcast_search = Gtk.SearchEntry()
-        self._podcast_search.set_placeholder_text('Buscar podcasts…')
-        a11y_label(self._podcast_search, 'Buscar podcasts')
+        self._podcast_search.set_placeholder_text(_('Buscar podcasts…'))
+        a11y_label(self._podcast_search, _('Buscar podcasts'))
         self._podcast_search.set_hexpand(True)
         self._podcast_search.connect('activate', self._on_podcast_search)
         self._podcast_search.connect('search-changed', self._on_podcast_search_changed)
@@ -85,7 +86,7 @@ class PodcastPageMixin:
         ep_back_row.set_margin_top(8);   ep_back_row.set_margin_bottom(4)
         ep_back_btn = Gtk.Button()
         ep_back_btn.set_icon_name('m3-arrow-back-symbolic')
-        ep_back_btn.set_tooltip_text('Volver a Podcasts')
+        ep_back_btn.set_tooltip_text(_('Volver a Podcasts'))
         ep_back_btn.add_css_class('flat')
         ep_back_btn.add_css_class('circular')
         ep_back_btn.connect('clicked', self._on_podcast_shows_back)
@@ -155,7 +156,7 @@ class PodcastPageMixin:
 
         sub_btn = Gtk.Button()
         sub_btn.set_icon_name('m3-star-symbolic' if subscribed else 'm3-star-outline-symbolic')
-        sub_btn.set_tooltip_text('Cancelar suscripción' if subscribed else 'Suscribirse')
+        sub_btn.set_tooltip_text(_('Cancelar suscripción') if subscribed else _('Suscribirse'))
         sub_btn.add_css_class('flat')
         sub_btn.add_css_class('circular')
         sub_btn.set_valign(Gtk.Align.CENTER)
@@ -178,7 +179,7 @@ class PodcastPageMixin:
             placeholder = Gtk.ListBoxRow()
             placeholder.set_selectable(False)
             placeholder.set_activatable(False)
-            lbl = Gtk.Label(label='Aún no sigues ningún podcast. Búscalos arriba.')
+            lbl = Gtk.Label(label=_('Aún no sigues ningún podcast. Búscalos arriba.'))
             lbl.add_css_class('dim-label')
             lbl.set_wrap(True)
             lbl.set_margin_top(24); lbl.set_margin_bottom(24)
@@ -199,7 +200,7 @@ class PodcastPageMixin:
             self._podcasts_data['subscriptions'] = [
                 s for s in subs if s.get('feed_url') != feed_url]
             btn.set_icon_name('m3-star-outline-symbolic')
-            btn.set_tooltip_text('Suscribirse')
+            btn.set_tooltip_text(_('Suscribirse'))
         else:
             subs.append({
                 'feed_url':      feed_url,
@@ -209,7 +210,7 @@ class PodcastPageMixin:
                 'subscribed_at': datetime.datetime.now().isoformat(),
             })
             btn.set_icon_name('m3-star-symbolic')
-            btn.set_tooltip_text('Cancelar suscripción')
+            btn.set_tooltip_text(_('Cancelar suscripción'))
         threading.Thread(target=lambda: save_podcasts_data(self._podcasts_data), daemon=True).start()
         self._refresh_podcast_subscriptions()
     def _on_podcast_search_changed(self, entry):
@@ -233,7 +234,8 @@ class PodcastPageMixin:
                 placeholder.set_selectable(False)
                 placeholder.set_activatable(False)
                 lbl = Gtk.Label(
-                    label=f'Error al buscar: {err}' if err else 'Sin resultados.')
+                    label=(_('Error al buscar: {error}').format(error=err) if err
+                           else _('Sin resultados.')))
                 lbl.add_css_class('dim-label')
                 lbl.set_wrap(True)
                 lbl.set_margin_top(24); lbl.set_margin_bottom(24)
@@ -259,7 +261,7 @@ class PodcastPageMixin:
         loading = Gtk.ListBoxRow()
         loading.set_selectable(False)
         loading.set_activatable(False)
-        lbl = Gtk.Label(label='Cargando episodios…')
+        lbl = Gtk.Label(label=_('Cargando episodios…'))
         lbl.add_css_class('dim-label')
         lbl.set_margin_top(24); lbl.set_margin_bottom(24)
         loading.set_child(lbl)
@@ -277,7 +279,8 @@ class PodcastPageMixin:
                 placeholder.set_selectable(False)
                 placeholder.set_activatable(False)
                 lbl = Gtk.Label(
-                    label='No se pudieron cargar los episodios.' if err else 'Sin episodios.')
+                    label=(_('No se pudieron cargar los episodios.') if err
+                           else _('Sin episodios.')))
                 lbl.add_css_class('dim-label')
                 lbl.set_margin_top(24); lbl.set_margin_bottom(24)
                 placeholder.set_child(lbl)
@@ -308,14 +311,16 @@ class PodcastPageMixin:
         def _progress(done, total):
             if total:
                 pct = int(done * 100 / total)
-                GLib.idle_add(row.set_tooltip_text, f'Descargando… {pct}%')
+                GLib.idle_add(row.set_tooltip_text,
+                              _('Descargando… {percent}%').format(percent=pct))
 
         def _done(path, err):
             def _apply():
                 if err or not path:
                     row.set_download_state('none')
                     self._toast_overlay.add_toast(
-                        Adw.Toast(title=f'No se pudo descargar: {err or "error desconocido"}'))
+                        Adw.Toast(title=_('No se pudo descargar: {error}').format(
+                            error=err or _('error desconocido'))))
                     return
                 entry = self._podcasts_data.setdefault('episodes', {}).setdefault(ep['guid'], {})
                 entry.update({
@@ -378,7 +383,7 @@ class PodcastPageMixin:
         if resume_at and resume_at > 2 and not state.get('listened'):
             GLib.timeout_add(800, self._seek_resume_once, int(resume_at * Gst.SECOND))
 
-        self._update_meta_chips({'Podcast': show.get('name', '')})
+        self._update_meta_chips({_('Podcast'): show.get('name', '')})
     def _seek_resume_once(self, pos_ns):
         self._player.seek(pos_ns)
         return False

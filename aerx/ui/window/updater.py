@@ -15,6 +15,7 @@ from pathlib import Path
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
 from aerx.core import netsafe, update_check, updater
+from aerx.i18n import _
 from aerx.paths import IS_FLATPAK
 
 log = logging.getLogger('aerx')
@@ -31,17 +32,18 @@ class UpdaterMixin:
         instalarla sola; si no, «Descargar» abre la release en el navegador."""
         if self._update_toast is not None or self._update_busy:
             return
-        toast = Adw.Toast(title=title or f"Nueva versión disponible: v{info['version']}")
+        toast = Adw.Toast(title=title or _('Nueva versión disponible: v{version}').format(
+            version=info['version']))
         toast.set_timeout(0)
         if self._self_update_available() and info.get('deb_url') and info.get('sums_url'):
-            toast.set_button_label('Actualizar')
+            toast.set_button_label(_('Actualizar'))
             toast.connect('button-clicked', lambda _t: self._start_update(info))
         else:
             # En Flatpak no sirve el .deb: se abre la página de la release.
             url = info.get('page_url') if IS_FLATPAK else info.get('download_url')
             if not netsafe.is_trusted_release_url(url, update_check.GITHUB_REPO):
                 url = update_check.RELEASES_PAGE_URL
-            toast.set_button_label('Descargar')
+            toast.set_button_label(_('Descargar'))
             toast.connect('button-clicked',
                           lambda _t: Gtk.show_uri(self, url, Gdk.CURRENT_TIME))
         toast.connect('dismissed', lambda _t: setattr(self, '_update_toast', None))
@@ -67,7 +69,7 @@ class UpdaterMixin:
         self._update_busy = True
         if self._update_toast is not None:
             self._update_toast.dismiss()
-        self._update_status(f"Descargando ÆRx Player v{info['version']}…")
+        self._update_status(_('Descargando ÆRx Player v{version}…').format(version=info['version']))
         tmp = Path(tempfile.mkdtemp(prefix='aerx-update-'))
         last = [-1]
 
@@ -92,11 +94,13 @@ class UpdaterMixin:
 
     def _update_progress_label(self, version, pct):
         if self._update_busy and self._update_progress_toast is not None:
-            self._update_progress_toast.set_title(f'Descargando ÆRx Player v{version}… {pct} %')
+            self._update_progress_toast.set_title(
+                _('Descargando ÆRx Player v{version}… {percent} %').format(
+                    version=version, percent=pct))
         return GLib.SOURCE_REMOVE
 
     def _install_update(self, path, info):
-        self._update_status('Instalando la actualización…')
+        self._update_status(_('Instalando la actualización…'))
         try:
             proc = Gio.Subprocess.new(updater.install_command(path),
                                       Gio.SubprocessFlags.STDERR_PIPE)
@@ -123,18 +127,18 @@ class UpdaterMixin:
             if self._update_progress_toast is not None:
                 self._update_progress_toast.dismiss()
                 self._update_progress_toast = None
-            self._offer_update(info, title='Actualización cancelada. Puedes reintentarlo')
+            self._offer_update(info, title=_('Actualización cancelada. Puedes reintentarlo'))
         else:
             lines = [ln for ln in (err or '').splitlines() if ln.strip()]
-            self._update_failed(lines[-1] if lines else f'apt-get terminó con el código {status}', info)
+            self._update_failed(lines[-1] if lines else _('apt-get terminó con el código {status}').format(status=status), info)
 
     def _update_failed(self, message, info):
         self._update_busy = False
-        toast = Adw.Toast(title=f'No se pudo actualizar: {message}')
+        toast = Adw.Toast(title=_('No se pudo actualizar: {message}').format(message=message))
         toast.set_timeout(0)
         url = info.get('page_url')
         if netsafe.is_trusted_release_url(url, update_check.GITHUB_REPO):
-            toast.set_button_label('Abrir la descarga')
+            toast.set_button_label(_('Abrir la descarga'))
             toast.connect('button-clicked',
                           lambda _t: Gtk.show_uri(self, url, Gdk.CURRENT_TIME))
         self._show_update_toast(toast)
@@ -142,9 +146,9 @@ class UpdaterMixin:
 
     def _update_done(self, info):
         self._update_busy = False
-        toast = Adw.Toast(title=f"ÆRx Player v{info['version']} instalado")
+        toast = Adw.Toast(title=_('ÆRx Player v{version} instalado').format(version=info['version']))
         toast.set_timeout(0)
-        toast.set_button_label('Reiniciar')
+        toast.set_button_label(_('Reiniciar'))
         toast.connect('button-clicked', lambda _t: self._restart_app())
         self._show_update_toast(toast)
 

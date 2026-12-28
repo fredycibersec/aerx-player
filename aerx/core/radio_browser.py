@@ -5,6 +5,8 @@ from . import netsafe
 import json
 from typing import Callable, Optional
 
+from aerx.i18n import _
+
 _MAX_BYTES = 15 * 1024 * 1024  # 15 MB — de sobra para JSON de emisoras y logos
 
 try:
@@ -18,7 +20,7 @@ try:
         for chunk in r.iter_content(chunk_size=65536):
             total += len(chunk)
             if total > max_bytes:
-                raise ValueError(f'respuesta demasiado grande (> {max_bytes} bytes)')
+                raise ValueError(_('respuesta demasiado grande (> {limit} bytes)').format(limit=max_bytes))
             chunks.append(chunk)
         return b''.join(chunks)
 
@@ -45,7 +47,7 @@ except ImportError:
         with urllib.request.urlopen(url, timeout=10) as r:
             raw = r.read(_MAX_BYTES + 1)
             if len(raw) > _MAX_BYTES:
-                raise ValueError(f'respuesta demasiado grande (> {_MAX_BYTES} bytes)')
+                raise ValueError(_('respuesta demasiado grande (> {limit} bytes)').format(limit=_MAX_BYTES))
             return json.loads(raw)
     def _get_raw(url):
         netsafe.require_remote(url)
@@ -55,7 +57,7 @@ except ImportError:
                 raise ValueError("URL returned HTML, not an image")
             raw = r.read(_MAX_BYTES + 1)
             if len(raw) > _MAX_BYTES:
-                raise ValueError(f'respuesta demasiado grande (> {_MAX_BYTES} bytes)')
+                raise ValueError(_('respuesta demasiado grande (> {limit} bytes)').format(limit=_MAX_BYTES))
             return raw
 
 

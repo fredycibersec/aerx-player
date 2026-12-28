@@ -5,6 +5,8 @@ from gi.repository import (
     Gtk, GLib,
 )
 
+from aerx.i18n import _
+
 
 # ── Spectrum visualizer ────────────────────────────────────────────────────────
 
@@ -21,15 +23,15 @@ class SpectrumVisualizer(Gtk.Overlay):
 
     _MODES = ('gauss', 'bars', 'scope', 'classic', 'spectrogram', 'radial', 'mirror', 'vu', 'particles')
     _LABELS = {
-        'gauss':       'Onda suave',
-        'bars':        'Barras agrupadas',
-        'scope':       'Osciloscopio',
-        'classic':     'Barras clásicas',
-        'spectrogram': 'Espectrograma',
-        'radial':      'Radial',
-        'mirror':      'Espejo',
-        'vu':          'Vúmetro',
-        'particles':   'Partículas',
+        'gauss':       _('Onda suave'),
+        'bars':        _('Barras agrupadas'),
+        'scope':       _('Osciloscopio'),
+        'classic':     _('Barras clásicas'),
+        'spectrogram': _('Espectrograma'),
+        'radial':      _('Radial'),
+        'mirror':      _('Espejo'),
+        'vu':          _('Vúmetro'),
+        'particles':   _('Partículas'),
     }
     # El botón de ciclo solo recorre estos — 'radial' se retiró porque ahora
     # vive aparte como anillo ambiental fijo alrededor de la carátula (ver
@@ -86,7 +88,7 @@ class SpectrumVisualizer(Gtk.Overlay):
         btn.set_margin_end(6)
         btn.set_margin_top(6)
         btn.set_opacity(0.55)
-        btn.set_tooltip_text('Modo: ' + self._LABELS[self._MODES[self._mode]])
+        btn.set_tooltip_text(self._mode_tip())
         btn.connect('clicked', self._on_cycle)
         self._cycle_btn = btn
         self.add_overlay(btn)
@@ -117,12 +119,15 @@ class SpectrumVisualizer(Gtk.Overlay):
             self._anim_accum    = 0.0
             self._tick_id = self._da.add_tick_callback(self._on_frame)
 
+    def _mode_tip(self) -> str:
+        return _('Modo: {mode}').format(mode=self._LABELS[self._MODES[self._mode]])
+
     def _on_cycle(self, _btn):
         current = self._MODES[self._mode]
         pos = self.CYCLE_MODES.index(current) if current in self.CYCLE_MODES else -1
         next_name = self.CYCLE_MODES[(pos + 1) % len(self.CYCLE_MODES)]
         self._mode = self._MODES.index(next_name)
-        self._cycle_btn.set_tooltip_text('Modo: ' + self._LABELS[self._MODES[self._mode]])
+        self._cycle_btn.set_tooltip_text(self._mode_tip())
         self._da.queue_draw()
         self._ensure_ticking()
 

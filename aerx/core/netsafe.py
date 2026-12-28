@@ -10,6 +10,8 @@ from __future__ import annotations
 import posixpath
 import urllib.parse
 
+from aerx.i18n import _
+
 # ── URLs remotas ──────────────────────────────────────────────────────────────
 
 # Solo http/https. GStreamer (playbin) y urllib aceptan también file://,
@@ -35,7 +37,7 @@ def is_remote_url(url) -> bool:
 def require_remote(url) -> str:
     """Devuelve `url` si es http(s); si no, lanza ValueError."""
     if not is_remote_url(url):
-        raise ValueError('URL no permitida (solo http/https)')
+        raise ValueError(_('URL no permitida (solo http/https)'))
     return url
 
 
@@ -111,7 +113,7 @@ def sanitize_station_list(data) -> list[dict]:
     """Para el JSON de importar favoritos: lista de emisoras válidas (como
     mucho _MAX_IMPORT_STATIONS). Lanza ValueError si no es una lista."""
     if not isinstance(data, list):
-        raise ValueError('el fichero no contiene una lista de emisoras')
+        raise ValueError(_('el fichero no contiene una lista de emisoras'))
     out = []
     for item in data[:_MAX_IMPORT_STATIONS]:
         st = sanitize_station(item)

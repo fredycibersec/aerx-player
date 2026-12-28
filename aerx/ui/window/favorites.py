@@ -11,6 +11,7 @@ from gi.repository import (
 from aerx.ui.rows import FAV_TIPS, StationRow
 from aerx.core import netsafe, radio_browser
 from aerx.storage import save_config
+from aerx.i18n import _, ngettext
 from aerx.ui.common import a11y_label
 
 
@@ -23,8 +24,8 @@ class FavoritesMixin:
         search_bar.set_margin_top(8);   search_bar.set_margin_bottom(4)
 
         self._favorites_search = Gtk.SearchEntry()
-        self._favorites_search.set_placeholder_text('Buscar en favoritos…')
-        a11y_label(self._favorites_search, 'Buscar en favoritos')
+        self._favorites_search.set_placeholder_text(_('Buscar en favoritos…'))
+        a11y_label(self._favorites_search, _('Buscar en favoritos'))
         self._favorites_search.set_hexpand(True)
         self._favorites_search.connect(
             'search-changed', lambda _w: self._favorites_list.invalidate_filter()
@@ -109,10 +110,10 @@ class FavoritesMixin:
     def _on_export_favorites(self, _btn):
         if not self._favorites:
             self._toast_overlay.add_toast(
-                Adw.Toast(title='No hay favoritos para exportar'))
+                Adw.Toast(title=_('No hay favoritos para exportar')))
             return
         dialog = Gtk.FileDialog()
-        dialog.set_title('Exportar favoritos')
+        dialog.set_title(_('Exportar favoritos'))
         dialog.set_initial_name('favoritos_aerx.json')
         dialog.save(self, None, self._on_export_finish)
     def _on_export_finish(self, dialog, result):
@@ -127,13 +128,16 @@ class FavoritesMixin:
         try:
             with open(gfile.get_path(), 'w', encoding='utf-8') as f:
                 json.dump(stations, f, indent=2, ensure_ascii=False)
-            toast = Adw.Toast(title=f'{len(stations)} favoritos exportados')
+            n = len(stations)
+            toast = Adw.Toast(title=ngettext('{n} favorito exportado', '{n} favoritos exportados',
+                                             n).format(n=n))
             self._toast_overlay.add_toast(toast)
         except Exception as e:
-            self._toast_overlay.add_toast(Adw.Toast(title=f'Error al exportar: {e}'))
+            self._toast_overlay.add_toast(Adw.Toast(
+                title=_('Error al exportar: {error}').format(error=e)))
     def _on_import_favorites(self, _btn):
         dialog = Gtk.FileDialog()
-        dialog.set_title('Importar favoritos')
+        dialog.set_title(_('Importar favoritos'))
         ff = Gtk.FileFilter()
         ff.set_name('JSON')
         ff.add_pattern('*.json')
@@ -151,11 +155,12 @@ class FavoritesMixin:
         try:
             path = gfile.get_path()
             if os.path.getsize(path) > netsafe.MAX_IMPORT_BYTES:
-                raise ValueError('el fichero es demasiado grande')
+                raise ValueError(_('el fichero es demasiado grande'))
             with open(path, encoding='utf-8') as f:
                 stations = netsafe.sanitize_station_list(json.load(f))
         except Exception as e:
-            self._toast_overlay.add_toast(Adw.Toast(title=f'Error al importar: {e}'))
+            self._toast_overlay.add_toast(Adw.Toast(
+                title=_('Error al importar: {error}').format(error=e)))
             return
         added = 0
         for s in stations:
@@ -172,4 +177,6 @@ class FavoritesMixin:
             threading.Thread(target=lambda: save_config(self._config), daemon=True).start()
             self._radio_list.invalidate_sort()
             self._radio_list.invalidate_filter()
-        self._toast_overlay.add_toast(Adw.Toast(title=f'{added} favoritos importados'))
+        self._toast_overlay.add_toast(Adw.Toast(
+            title=ngettext('{n} favorito importado', '{n} favoritos importados',
+                           added).format(n=added)))
