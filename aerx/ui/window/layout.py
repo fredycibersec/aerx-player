@@ -105,6 +105,7 @@ class LayoutMixin:
                     bp   = Adw.Breakpoint.new(cond)
                     bp.add_setter(self._split_view, 'collapsed', True)
                     self.add_breakpoint(bp)
+                    self._narrow_bp = bp
                 except Exception:
                     log.debug('Error ignorado', exc_info=True)
             split_container = self._split_view
@@ -118,6 +119,12 @@ class LayoutMixin:
             split_container = paned
 
         controls = self._build_controls()
+        bp = getattr(self, '_narrow_bp', None)
+        if bp is not None:
+            # En estrecho, la barra de controles se compacta para no pasar del
+            # ancho que ya pide la cabecera (si no, Adw la recorta por la derecha).
+            bp.add_setter(self._controls_bar, 'spacing', 2)
+            bp.add_setter(self._vol_scale, 'width-request', 60)
 
         content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         content_box.append(split_container)

@@ -24,6 +24,7 @@ from aerx.ui.window.history import HistoryMixin
 from aerx.ui.window.speed import PODCAST_RATES, PodcastSpeedMixin
 from aerx.ui.window.recording import RecordingMixin
 from aerx.ui.window.updater import UpdaterMixin
+from aerx.ui.window.equalizer import EqualizerMixin
 
 from aerx.ui.rows import GenreHeaderRow, StationRow
 from aerx.core.player import Player
@@ -54,6 +55,7 @@ class RadioWindow(
         PodcastSpeedMixin,
         RecordingMixin,
         UpdaterMixin,
+        EqualizerMixin,
         Adw.ApplicationWindow):
     """Ventana principal. Cada mixin aporta una parte (página, reproducción,
     integración con el escritorio…); todos comparten el estado de `self`,
@@ -197,5 +199,6 @@ class RadioWindow(
         self._mpris.close()
         self._save_mp3_cache_sync()
         self._flush_history_save()
+        self._flush_eq_save_sync()
         self._player.dispose()
         return False  # allow the window to close

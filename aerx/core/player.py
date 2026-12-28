@@ -4,7 +4,7 @@ import gi
 gi.require_version('Gst', '1.0')
 from gi.repository import Gst, GLib, GObject
 
-from . import netsafe
+from . import equalizer, netsafe
 
 Gst.init(None)
 
@@ -48,6 +48,7 @@ class Player(GObject.Object):
         self._pending_spectrum_timers = set()
         self._rate = 1.0
         self._rate_pending = False
+        self._eq_el = self._eq_preamp_el = None
         self._pipeline = Gst.ElementFactory.make('playbin', 'player')
         if not self._pipeline:
             raise RuntimeError("GStreamer playbin unavailable – install gstreamer1.0-plugins-base")
@@ -80,9 +81,10 @@ class Player(GObject.Object):
 
     def _build_audio_filter(self):
         """Cadena de filtros de audio de playbin: scaletempo (cambiar la
-        velocidad sin cambiar el tono; a 1× no toca el audio) y el analizador
-        de espectro. Cada elemento es opcional: si falta un plugin, se sigue
-        sin él."""
+        velocidad sin cambiar el tono; a 1× no toca el audio), el ecualizador
+        (con su atenuación previa) y el analizador de espectro, que así dibuja
+        el sonido ya ecualizado. Cada elemento es opcional: si falta un
+        plugin, se sigue sin él."""
         elements = []
         tempo = Gst.ElementFactory.make('scaletempo', 'tempo')
         if tempo:
@@ -91,6 +93,13 @@ class Player(GObject.Object):
                 el = Gst.ElementFactory.make(name)
                 if el:
                     elements.append(el)
+        eq = Gst.ElementFactory.make('equalizer-10bands', 'equalizer')
+        preamp = Gst.ElementFactory.make('volume', 'eq-preamp')
+        convert = Gst.ElementFactory.make('audioconvert', 'eq-convert')
+        if eq and preamp and convert:
+            # Con todas las bandas a 0 dB el ecualizador pasa el audio intacto.
+            elements += [convert, preamp, eq]
+            self._eq_el, self._eq_preamp_el = eq, preamp
         if self._spectrum_el:
             elements.append(self._spectrum_el)
         if not elements:
@@ -182,6 +191,20 @@ class Player(GObject.Object):
     @classmethod
     def _clamp_rate(cls, rate: float) -> float:
         return round(max(cls.MIN_RATE, min(cls.MAX_RATE, float(rate))), 2)
+
+    @property
+    def eq_available(self) -> bool:
+        return self._eq_el is not None
+
+    def set_equalizer(self, gains=None):
+        """Ganancias en dB de las 10 bandas; None (o todo a 0) lo desactiva.
+        Se aplica en caliente, sin cortar el audio."""
+        if self._eq_el is None:
+            return
+        gains = equalizer.clamp_gains(gains or equalizer.FLAT)
+        for i, g in enumerate(gains):
+            self._eq_el.set_property(f'band{i}', g)
+        self._eq_preamp_el.set_property('volume', equalizer.preamp_factor(gains))
 
     def get_rate(self) -> float:
         return self._rate

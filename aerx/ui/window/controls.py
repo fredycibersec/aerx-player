@@ -12,6 +12,7 @@ from aerx.storage import save_config
 class ControlsMixin:
     def _build_controls(self) -> Gtk.Widget:
         bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self._controls_bar = bar
         bar.add_css_class('toolbar')
         bar.set_margin_start(16); bar.set_margin_end(16)
         bar.set_margin_top(8);    bar.set_margin_bottom(8)
@@ -90,6 +91,8 @@ class ControlsMixin:
         self._live_box.set_visible(False)
         bar.append(self._build_history_button())
         bar.append(self._build_record_button())
+
+        bar.append(self._build_equalizer_button())
 
         self._vol_btn = Gtk.Button()
         self._vol_btn.set_icon_name('m3-volume-up-symbolic')

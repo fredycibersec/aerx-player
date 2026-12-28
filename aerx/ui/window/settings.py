@@ -107,7 +107,13 @@ class SettingsMixin:
         self._record_split_btn.connect('toggled', self._on_settings_changed)
         box.append(self._record_split_btn)
 
-        return box
+        # Con desplazamiento: si no, cada opción nueva sube el alto mínimo de
+        # toda la ventana y Adw acaba recortando la barra de controles.
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroll.set_vexpand(True)
+        scroll.set_child(box)
+        return scroll
     def _on_settings_changed(self, _btn=None):
         self._check_updates_on_startup = self._update_check_btn.get_active()
         self._desktop_notifications    = self._notif_check_btn.get_active()
