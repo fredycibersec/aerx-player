@@ -28,6 +28,7 @@ class RadioApp(Adw.Application):
             application_id='es.aerx.player',
             flags=Gio.ApplicationFlags.DEFAULT_FLAGS,
         )
+        self.restart_requested = False   # lo activa el actualizador
         self.connect('activate', self._on_activate)
 
     def _on_activate(self, app):
@@ -44,4 +45,8 @@ def main():
         level=logging.DEBUG if os.environ.get('AERX_DEBUG') else logging.WARNING,
         format='%(asctime)s %(levelname)s %(name)s: %(message)s')
     app = RadioApp()
-    sys.exit(app.run(sys.argv))
+    status = app.run(sys.argv)
+    if app.restart_requested:
+        # Tras instalar una actualización: el mismo lanzador, con el código nuevo.
+        os.execv(sys.executable, [sys.executable, *sys.argv])
+    sys.exit(status)

@@ -4,7 +4,7 @@ import logging
 import threading
 
 from gi.repository import (
-    Gtk, Adw, GLib, Gdk,
+    Gtk, Adw, GLib,
 )
 
 from aerx import APP_VERSION, KOFI_URL
@@ -153,16 +153,7 @@ class SettingsMixin:
         return GLib.SOURCE_REMOVE
     def _on_startup_update_result(self, info, _error):
         if info and info.get('is_newer'):
-            toast = Adw.Toast(title=f"Hay una nueva versión disponible: v{info['version']}")
-            toast.set_button_label('Descargar')
-            toast.set_timeout(0)
-            # En Flatpak no sirve el .deb: se abre la página de la release.
-            url = info.get('page_url') if IS_FLATPAK else info.get('download_url')
-            if not netsafe.is_trusted_release_url(url, update_check.GITHUB_REPO):
-                url = update_check.RELEASES_PAGE_URL
-            toast.connect('button-clicked',
-                          lambda _t: Gtk.show_uri(self, url, Gdk.CURRENT_TIME))
-            self._toast_overlay.add_toast(toast)
+            self._offer_update(info)
         return GLib.SOURCE_REMOVE
     # ── Acerca de ─────────────────────────────────────────────────────────────
 
@@ -176,6 +167,8 @@ class SettingsMixin:
         if update_info and update_info.get('is_newer'):
             update_label = f"⬇ Descargar la nueva versión v{update_info['version']}"
             update_uri = update_info['page_url'] if IS_FLATPAK else update_info['download_url']
+            # Con el .deb, además del enlace, el aviso con «Actualizar».
+            self._offer_update(update_info)
         elif update_info:
             update_label = f'Buscar actualizaciones (tienes la última versión, v{APP_VERSION})'
             update_uri = update_info['page_url']

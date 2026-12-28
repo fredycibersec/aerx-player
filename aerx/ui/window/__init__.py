@@ -23,6 +23,7 @@ from aerx.ui.window.settings import SettingsMixin
 from aerx.ui.window.history import HistoryMixin
 from aerx.ui.window.speed import PODCAST_RATES, PodcastSpeedMixin
 from aerx.ui.window.recording import RecordingMixin
+from aerx.ui.window.updater import UpdaterMixin
 
 from aerx.ui.rows import GenreHeaderRow, StationRow
 from aerx.core.player import Player
@@ -52,6 +53,7 @@ class RadioWindow(
         HistoryMixin,
         PodcastSpeedMixin,
         RecordingMixin,
+        UpdaterMixin,
         Adw.ApplicationWindow):
     """Ventana principal. Cada mixin aporta una parte (página, reproducción,
     integración con el escritorio…); todos comparten el estado de `self`,
@@ -150,6 +152,10 @@ class RadioWindow(
         self._history_save_timer  = None
         self._history_btn         = None
         self._recorder            = None
+        self._install_kind        = None   # 'deb' | 'flatpak' | 'source', al primer aviso
+        self._update_toast        = None
+        self._update_progress_toast = None
+        self._update_busy         = False
         self._record_tick_id      = None
         self._record_btn          = None
         self._speed_btn           = None

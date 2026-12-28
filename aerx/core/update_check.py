@@ -67,7 +67,8 @@ def check_latest(current_version: str, callback: Callable):
     """Background check against GitHub Releases; callback(info|None, error_str|None).
 
     info keys: version, tag, download_url (.deb asset if present, else the
-    release page), page_url, is_newer (bool vs. current_version).
+    release page), page_url, is_newer (bool vs. current_version), and for
+    the in-app updater deb_name/deb_url/sums_url (None when missing).
     """
     def _work():
         try:
@@ -75,17 +76,23 @@ def check_latest(current_version: str, callback: Callable):
             tag = data.get('tag_name', '')
             version = tag[1:] if tag[:1].lower() == 'v' else tag
 
-            download_url = None
+            download_url = deb_name = sums_url = None
             for asset in data.get('assets') or []:
-                if asset.get('name', '').endswith('.deb'):
+                name = asset.get('name', '')
+                if name.endswith('.deb') and not deb_name:
+                    deb_name = name
                     download_url = asset.get('browser_download_url')
-                    break
+                elif name == 'SHA256SUMS':
+                    sums_url = asset.get('browser_download_url')
 
             info = {
                 'version':      version,
                 'tag':          tag,
                 'download_url': download_url or data.get('html_url') or RELEASES_PAGE_URL,
                 'page_url':     data.get('html_url') or RELEASES_PAGE_URL,
+                'deb_name':     deb_name,
+                'deb_url':      download_url,
+                'sums_url':     sums_url,
                 'is_newer':     is_newer(tag or version, current_version),
             }
             callback(info, None)
