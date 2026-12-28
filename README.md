@@ -29,7 +29,7 @@
 
 ## Características
 
-- **Podcasts** — búsqueda vía iTunes Search API, suscripción por feed RSS y descarga de episodios; velocidad de 0,8× a 2× sin cambiar el tono y saltos de −15/+30 s.
+- **Podcasts** — búsqueda vía iTunes Search API, suscripción por feed RSS y descarga de episodios; velocidad de 0,8× a 2× sin cambiar el tono y saltos de −15/+30 s; importar y exportar suscripciones en OPML.
 - **+20 emisoras preconfiguradas** — RNE 1/2/3/4/5, Cadena SER, Cadena 100, Rock FM, Los 40, Europa FM, Cadena Dial, COPE, Onda Cero, Megastar FM, Kiss FM, Radio 3, Café del Mar y más.
 - **Descubrimiento de emisoras** vía [Radio Browser API](https://www.radio-browser.info/) (búsqueda en tiempo real).
 - **Reproductor de archivos de audio** — MP3, FLAC, OGG, M4A, AAC, WAV, OPUS, con carátula en la lista (también las incrustadas en Ogg/Opus).

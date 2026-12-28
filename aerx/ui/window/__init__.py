@@ -10,6 +10,7 @@ from aerx.ui.window.layout import LayoutMixin
 from aerx.ui.window.home import HomeMixin
 from aerx.ui.window.favorites import FavoritesMixin
 from aerx.ui.window.podcast_page import PodcastPageMixin
+from aerx.ui.window.podcast_opml import PodcastOpmlMixin
 from aerx.ui.window.explore import ExploreMixin
 from aerx.ui.window.radio_page import RadioPageMixin
 from aerx.ui.window.local import LocalMusicMixin
@@ -37,6 +38,7 @@ class RadioWindow(
         HomeMixin,
         FavoritesMixin,
         PodcastPageMixin,
+        PodcastOpmlMixin,
         ExploreMixin,
         RadioPageMixin,
         LocalMusicMixin,

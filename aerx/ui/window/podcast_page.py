@@ -42,6 +42,7 @@ class PodcastPageMixin:
         self._podcast_search.connect('activate', self._on_podcast_search)
         self._podcast_search.connect('search-changed', self._on_podcast_search_changed)
         search_bar.append(self._podcast_search)
+        search_bar.append(self._build_podcast_opml_button())
         shows_page.append(search_bar)
 
         self._podcast_shows_stack = Gtk.Stack()
