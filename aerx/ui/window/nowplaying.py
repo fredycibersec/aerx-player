@@ -268,6 +268,7 @@ class NowPlayingMixin:
 
     def _set_radio_mode(self, is_radio: bool):
         self._live_box.set_visible(is_radio)
+        self._history_btn.set_visible(is_radio)
         self._progress_box.set_visible(not is_radio)
         self._mini_progress_box.set_visible(not is_radio)
     def _update_meta_chips(self, chips: dict):

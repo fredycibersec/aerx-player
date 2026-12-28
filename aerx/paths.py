@@ -29,6 +29,7 @@ IS_FLATPAK    = bool(os.environ.get('FLATPAK_ID'))
 CONFIG_FILE   = CONFIG_DIR / 'config.json'
 CACHE_FILE    = CONFIG_DIR / 'mp3_cache.json'
 PODCASTS_FILE = CONFIG_DIR / 'podcasts.json'
+HISTORY_FILE  = CONFIG_DIR / 'history.json'
 PODCAST_DOWNLOAD_DIR = CONFIG_DIR / 'podcast_downloads'
 
 _LEGACY_CONFIG_DIR = user_data_dir() / 'radioes'

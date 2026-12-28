@@ -246,6 +246,8 @@ class PlaybackMixin:
         if title:
             self._title_label.set_text(title)
             self._mini_title_label.set_text(title)
+            if self._is_radio:
+                self._record_song(title, artist or '')
             if self._is_radio and title != self._last_notified_title:
                 self._last_notified_title = title
                 if self._desktop_notifications:

@@ -19,11 +19,13 @@ from aerx.ui.window.controls import ControlsMixin
 from aerx.ui.window.playback import PlaybackMixin
 from aerx.ui.window.desktop import DesktopMixin
 from aerx.ui.window.settings import SettingsMixin
+from aerx.ui.window.history import HistoryMixin
 
 from aerx.ui.rows import GenreHeaderRow, StationRow
 from aerx.core.player import Player
 from aerx.ui.common import _NORMAL_MIN_SIZE
-from aerx.storage import load_config, load_podcasts_data
+from aerx.storage import load_config, load_history, load_podcasts_data
+from aerx.core.history import SongHistory
 from aerx.desktop import mpris
 
 
@@ -43,6 +45,7 @@ class RadioWindow(
         PlaybackMixin,
         DesktopMixin,
         SettingsMixin,
+        HistoryMixin,
         Adw.ApplicationWindow):
     """Ventana principal. Cada mixin aporta una parte (página, reproducción,
     integración con el escritorio…); todos comparten el estado de `self`,
@@ -137,6 +140,9 @@ class RadioWindow(
         self._last_nonzero_vol    = 0.8
         self._vol_btn              = None
         self._last_notified_title = ''
+        self._song_history        = SongHistory(load_history())
+        self._history_save_timer  = None
+        self._history_btn         = None
 
         self._favorites: set[str] = set(self._config.get('favorites', []))
         self._music_folder = self._config.get(
@@ -171,5 +177,6 @@ class RadioWindow(
         self._set_inhibit(False)
         self._mpris.close()
         self._save_mp3_cache_sync()
+        self._flush_history_save()
         self._player.dispose()
         return False  # allow the window to close

@@ -8,7 +8,7 @@ import tempfile
 import threading
 from pathlib import Path
 
-from aerx.paths import CACHE_FILE, CONFIG_DIR, CONFIG_FILE, PODCASTS_FILE, PODCAST_DOWNLOAD_DIR, STATIONS_FILE
+from aerx.paths import CACHE_FILE, CONFIG_DIR, CONFIG_FILE, HISTORY_FILE, PODCASTS_FILE, PODCAST_DOWNLOAD_DIR, STATIONS_FILE
 from aerx.core import netsafe
 
 log = logging.getLogger('aerx')
@@ -67,6 +67,19 @@ def load_podcasts_data() -> dict:
     return {'subscriptions': [], 'episodes': {}}
 def save_podcasts_data(data: dict):
     atomic_write_json(PODCASTS_FILE, data)
+def load_history() -> list:
+    """Historial de canciones de la radio (lista de dicts, la más reciente primero)."""
+    try:
+        with open(HISTORY_FILE) as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+def save_history(entries: list):
+    try:
+        atomic_write_json(HISTORY_FILE, entries)
+    except Exception as e:
+        log.warning('No se pudo guardar el historial: %s', e)
 def episode_download_path(guid: str, audio_url: str) -> Path:
     ext = netsafe.safe_audio_ext(audio_url)
     name = hashlib.sha1(guid.encode('utf-8')).hexdigest()
