@@ -53,6 +53,7 @@ class ControlsMixin:
         self._mode_btn.set_visible(False)
         self._mode_btn.connect('clicked', self._on_toggle_play_mode)
         bar.append(self._mode_btn)
+        bar.append(self._build_speed_button())
 
         self._progress_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         self._progress_box.set_hexpand(True)

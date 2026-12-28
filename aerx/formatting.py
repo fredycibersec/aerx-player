@@ -23,3 +23,6 @@ def fmt_pub_date(raw: str) -> str:
 def fmt_time(ns: int) -> str:
     s = ns // 1_000_000_000
     return f'{s // 60}:{s % 60:02d}'
+def fmt_rate(rate: float) -> str:
+    """Velocidad de reproducción: 1.0 → «1×», 1.75 → «1,75×»."""
+    return f'{rate:g}'.replace('.', ',') + '×'

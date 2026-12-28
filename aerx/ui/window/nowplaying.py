@@ -153,11 +153,11 @@ class NowPlayingMixin:
         transport = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
         transport.set_halign(Gtk.Align.CENTER)
 
-        mini_prev_btn = Gtk.Button()
-        mini_prev_btn.set_icon_name('m3-skip-previous-symbolic')
-        mini_prev_btn.add_css_class('circular')
-        mini_prev_btn.connect('clicked', self._on_prev_track)
-        transport.append(mini_prev_btn)
+        self._mini_prev_btn = Gtk.Button()
+        self._mini_prev_btn.set_icon_name('m3-skip-previous-symbolic')
+        self._mini_prev_btn.add_css_class('circular')
+        self._mini_prev_btn.connect('clicked', self._on_prev_track)
+        transport.append(self._mini_prev_btn)
 
         self._mini_play_btn = Gtk.Button()
         self._mini_play_btn.set_icon_name('m3-play-arrow-symbolic')
@@ -168,11 +168,11 @@ class NowPlayingMixin:
         self._mini_play_btn.connect('clicked', self._on_play_pause)
         transport.append(self._mini_play_btn)
 
-        mini_next_btn = Gtk.Button()
-        mini_next_btn.set_icon_name('m3-skip-next-symbolic')
-        mini_next_btn.add_css_class('circular')
-        mini_next_btn.connect('clicked', self._on_next_track)
-        transport.append(mini_next_btn)
+        self._mini_next_btn = Gtk.Button()
+        self._mini_next_btn.set_icon_name('m3-skip-next-symbolic')
+        self._mini_next_btn.add_css_class('circular')
+        self._mini_next_btn.connect('clicked', self._on_next_track)
+        transport.append(self._mini_next_btn)
 
         content.append(transport)
 
@@ -269,6 +269,7 @@ class NowPlayingMixin:
     def _set_radio_mode(self, is_radio: bool):
         self._live_box.set_visible(is_radio)
         self._history_btn.set_visible(is_radio)
+        self._update_transport_mode()
         self._progress_box.set_visible(not is_radio)
         self._mini_progress_box.set_visible(not is_radio)
     def _update_meta_chips(self, chips: dict):

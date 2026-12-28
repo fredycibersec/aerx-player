@@ -81,6 +81,7 @@ class DesktopMixin:
             'can_play':  has_track,
             'can_pause': has_track and not self._is_radio,
             'can_seek':  has_track and not self._is_radio and length_us > 0,
+            'rate':      self._player.get_rate() if self._current_episode is not None else 1.0,
         }
     def mpris_position_us(self) -> int:
         if self._is_radio:

@@ -37,12 +37,17 @@ class Player(GObject.Object):
     # espectro se sigue viendo desincronizado, ajustar este número.
     SPECTRUM_SYNC_FLOOR_MS = 150
 
+    # Velocidades de reproducción admitidas (podcasts).
+    MIN_RATE, MAX_RATE = 0.5, 3.0
+
     def __init__(self):
         super().__init__()
         self._playing = False
         self._volume = 0.8
         self._output_latency_ns = 0
         self._pending_spectrum_timers = set()
+        self._rate = 1.0
+        self._rate_pending = False
         self._pipeline = Gst.ElementFactory.make('playbin', 'player')
         if not self._pipeline:
             raise RuntimeError("GStreamer playbin unavailable – install gstreamer1.0-plugins-base")
@@ -53,14 +58,16 @@ class Player(GObject.Object):
         GST_PLAY_FLAG_SOFT_VOLUME  = 0x00000010
         self._pipeline.set_property('flags', GST_PLAY_FLAG_AUDIO | GST_PLAY_FLAG_SOFT_VOLUME)
 
-        # Insert spectrum analyser as an audio-filter (passthrough + FFT messages)
+        # Spectrum analyser (passthrough + FFT messages)
         self._spectrum_el = Gst.ElementFactory.make('spectrum', 'spectrum')
         if self._spectrum_el:
             self._spectrum_el.set_property('post-messages', True)
             self._spectrum_el.set_property('bands',    self.SPECTRUM_BANDS)
             self._spectrum_el.set_property('threshold', -80)
             self._spectrum_el.set_property('interval',  self.SPECTRUM_INTERVAL)
-            self._pipeline.set_property('audio-filter', self._spectrum_el)
+        audio_filter = self._build_audio_filter()
+        if audio_filter is not None:
+            self._pipeline.set_property('audio-filter', audio_filter)
 
         bus = self._pipeline.get_bus()
         bus.add_signal_watch()
@@ -71,9 +78,39 @@ class Player(GObject.Object):
         bus.connect('message::element',       self._on_element_msg)
         bus.connect('message::state-changed', self._on_state_changed)
 
+    def _build_audio_filter(self):
+        """Cadena de filtros de audio de playbin: scaletempo (cambiar la
+        velocidad sin cambiar el tono; a 1× no toca el audio) y el analizador
+        de espectro. Cada elemento es opcional: si falta un plugin, se sigue
+        sin él."""
+        elements = []
+        tempo = Gst.ElementFactory.make('scaletempo', 'tempo')
+        if tempo:
+            elements.append(tempo)
+            for name in ('audioconvert', 'audioresample'):
+                el = Gst.ElementFactory.make(name)
+                if el:
+                    elements.append(el)
+        if self._spectrum_el:
+            elements.append(self._spectrum_el)
+        if not elements:
+            return None
+        if len(elements) == 1:
+            return elements[0]
+        fbin = Gst.Bin.new('audio-filters')
+        for el in elements:
+            fbin.add(el)
+        for a, b in zip(elements, elements[1:]):
+            a.link(b)
+        fbin.add_pad(Gst.GhostPad.new('sink', elements[0].get_static_pad('sink')))
+        fbin.add_pad(Gst.GhostPad.new('src', elements[-1].get_static_pad('src')))
+        return fbin
+
     # ── Public API ────────────────────────────────────────────────────────────
 
-    def play(self, uri: str):
+    def play(self, uri: str, rate: float = 1.0):
+        """Reproduce `uri`. `rate` es la velocidad (podcasts); se aplica en
+        cuanto el stream está listo."""
         # GStreamer abre casi cualquier esquema (smb://, sftp://, dvb://…):
         # solo se le pasan streams http(s) y ficheros locales file://.
         if not netsafe.is_playable_uri(uri):
@@ -84,6 +121,8 @@ class Player(GObject.Object):
         self._pipeline.set_state(Gst.State.NULL)
         self._pipeline.set_property('uri', uri)
         self._pipeline.set_property('volume', self._volume)
+        self._rate = self._clamp_rate(rate)
+        self._rate_pending = self._rate != 1.0
         self._pipeline.set_state(Gst.State.PLAYING)
         # Evita que un frame del espectro de la pista anterior, ya en
         # camino, llegue tarde y se pinte encima de la nueva.
@@ -124,11 +163,48 @@ class Player(GObject.Object):
         return (pos if ok1 else -1, dur if ok2 else -1)
 
     def seek(self, pos_ns: int):
-        self._pipeline.seek_simple(
-            Gst.Format.TIME,
-            Gst.SeekFlags.FLUSH | Gst.SeekFlags.KEY_UNIT,
-            pos_ns,
-        )
+        # seek_simple() volvería a 1×: se pasa la velocidad actual.
+        self._seek(pos_ns, Gst.SeekFlags.FLUSH | Gst.SeekFlags.KEY_UNIT)
+
+    def skip(self, seconds: float) -> int | None:
+        """Avanza (o retrocede, si es negativo) `seconds` segundos.
+        Devuelve la posición de destino en ns, o None si no se pudo."""
+        pos, dur = self.get_position()
+        if pos < 0:
+            return None
+        target = pos + int(seconds * Gst.SECOND)
+        if dur > 0:
+            target = min(target, dur - Gst.SECOND)
+        target = max(0, target)
+        self._seek(target, Gst.SeekFlags.FLUSH | Gst.SeekFlags.ACCURATE)
+        return target
+
+    @classmethod
+    def _clamp_rate(cls, rate: float) -> float:
+        return round(max(cls.MIN_RATE, min(cls.MAX_RATE, float(rate))), 2)
+
+    def get_rate(self) -> float:
+        return self._rate
+
+    def set_rate(self, rate: float):
+        """Cambia la velocidad sin cortar ni mover la posición."""
+        self._rate = self._clamp_rate(rate)
+        if self.has_media:
+            self._apply_rate()
+        else:
+            self._rate_pending = self._rate != 1.0
+
+    def _apply_rate(self):
+        pos, _dur = self.get_position()
+        if pos < 0:
+            self._rate_pending = True
+            return
+        self._rate_pending = False
+        self._seek(pos, Gst.SeekFlags.FLUSH | Gst.SeekFlags.ACCURATE)
+
+    def _seek(self, pos_ns: int, flags):
+        self._pipeline.seek(self._rate, Gst.Format.TIME, flags,
+                            Gst.SeekType.SET, pos_ns, Gst.SeekType.NONE, -1)
 
     def dispose(self):
         self._pipeline.set_state(Gst.State.NULL)
@@ -234,6 +310,8 @@ class Player(GObject.Object):
             self._playing = new == Gst.State.PLAYING
             if self._playing:
                 self._refresh_output_latency()
+                if self._rate_pending:
+                    self._apply_rate()
             GLib.idle_add(self.emit, 'state-changed', self._playing)
 
     def _refresh_output_latency(self):

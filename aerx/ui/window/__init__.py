@@ -20,6 +20,7 @@ from aerx.ui.window.playback import PlaybackMixin
 from aerx.ui.window.desktop import DesktopMixin
 from aerx.ui.window.settings import SettingsMixin
 from aerx.ui.window.history import HistoryMixin
+from aerx.ui.window.speed import PODCAST_RATES, PodcastSpeedMixin
 
 from aerx.ui.rows import GenreHeaderRow, StationRow
 from aerx.core.player import Player
@@ -46,6 +47,7 @@ class RadioWindow(
         DesktopMixin,
         SettingsMixin,
         HistoryMixin,
+        PodcastSpeedMixin,
         Adw.ApplicationWindow):
     """Ventana principal. Cada mixin aporta una parte (página, reproducción,
     integración con el escritorio…); todos comparten el estado de `self`,
@@ -143,6 +145,9 @@ class RadioWindow(
         self._song_history        = SongHistory(load_history())
         self._history_save_timer  = None
         self._history_btn         = None
+        self._speed_btn           = None
+        rate = self._config.get('podcast_rate', 1.0)
+        self._podcast_rate        = rate if rate in PODCAST_RATES else 1.0
 
         self._favorites: set[str] = set(self._config.get('favorites', []))
         self._music_folder = self._config.get(

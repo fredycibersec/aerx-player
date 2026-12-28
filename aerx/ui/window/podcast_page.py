@@ -367,7 +367,7 @@ class PodcastPageMixin:
             uri = 'file://' + urllib.parse.quote(downloaded)
         else:
             uri = ep['audio_url']
-        self._player.play(uri)
+        self._player.play(uri, rate=self._podcast_rate)
 
         resume_at = state.get('position_sec', 0)
         if resume_at and resume_at > 2 and not state.get('listened'):

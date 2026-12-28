@@ -14,8 +14,10 @@ from aerx.ui.common import _pixbuf_from_bytes
 from aerx.formatting import fmt_time
 from aerx.core import radio_browser
 from aerx.storage import save_config
+from aerx.ui.window.speed import SKIP_BACK_S, SKIP_FORWARD_S
 
 log = logging.getLogger('aerx')
+
 
 
 class PlaybackMixin:
@@ -176,9 +178,15 @@ class PlaybackMixin:
             self._player.play(self._current_station.get('url', ''))
         return GLib.SOURCE_REMOVE
     def _on_prev_track(self, _btn):
-        self._navigate(-1)
+        if self._current_episode is not None:
+            self._skip_podcast(-SKIP_BACK_S)
+        else:
+            self._navigate(-1)
     def _on_next_track(self, _btn):
-        self._navigate(+1)
+        if self._current_episode is not None:
+            self._skip_podcast(SKIP_FORWARD_S)
+        else:
+            self._navigate(+1)
     def _navigate(self, delta: int):
         listbox = self._radio_list if self._is_radio else self._mp3_list
         target  = self._next_visible_row(listbox, self._current_track_index, delta)

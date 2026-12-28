@@ -144,15 +144,17 @@ class Mpris:
 
     def _player_props(self) -> dict[str, GLib.Variant]:
         st = self._host.mpris_state()
+        rate = float(st.get('rate', 1.0))
         return {
             'PlaybackStatus': GLib.Variant('s', st.get('status', 'Stopped')),
             'LoopStatus':     GLib.Variant('s', st.get('loop', 'None')),
-            'Rate':           GLib.Variant('d', 1.0),
+            'Rate':           GLib.Variant('d', rate),
             'Shuffle':        GLib.Variant('b', bool(st.get('shuffle'))),
             'Metadata':       self._metadata(st),
             'Volume':         GLib.Variant('d', float(st.get('volume', 1.0))),
-            'MinimumRate':    GLib.Variant('d', 1.0),
-            'MaximumRate':    GLib.Variant('d', 1.0),
+            # Rate es de solo lectura: el rango solo tiene que contenerla.
+            'MinimumRate':    GLib.Variant('d', min(1.0, rate)),
+            'MaximumRate':    GLib.Variant('d', max(1.0, rate)),
             'CanGoNext':      GLib.Variant('b', bool(st.get('can_next'))),
             'CanGoPrevious':  GLib.Variant('b', bool(st.get('can_prev'))),
             'CanPlay':        GLib.Variant('b', bool(st.get('can_play'))),
