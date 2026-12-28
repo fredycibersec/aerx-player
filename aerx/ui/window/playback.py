@@ -127,6 +127,7 @@ class PlaybackMixin:
         self._player.toggle_pause()
     RADIO_MAX_RETRIES = 3
     def _start_radio(self, station: dict):
+        self._stop_recording()   # la grabación es de la emisora anterior
         self._cancel_radio_reconnect()
         self._radio_retry = 0
         self._radio_playing_since = None
@@ -137,6 +138,7 @@ class PlaybackMixin:
         """Detiene la emisión pero conserva emisora, carátula y título, para
         poder volver a conectar con el mismo botón."""
         self._radio_live = False
+        self._stop_recording()
         self._cancel_radio_reconnect()
         self._player.stop()
         self._spectrum_viz.reset()
@@ -233,6 +235,7 @@ class PlaybackMixin:
         return visible[new_pos][1]
     def _on_stop(self, _btn):
         self._radio_live = False
+        self._stop_recording()
         self._cancel_radio_reconnect()
         self._player.stop()
         self._stop_position_timer()

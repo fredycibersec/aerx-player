@@ -89,6 +89,7 @@ class ControlsMixin:
         bar.append(self._live_box)
         self._live_box.set_visible(False)
         bar.append(self._build_history_button())
+        bar.append(self._build_record_button())
 
         self._vol_btn = Gtk.Button()
         self._vol_btn.set_icon_name('m3-volume-up-symbolic')

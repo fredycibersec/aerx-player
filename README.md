@@ -47,6 +47,7 @@
 - **Sleep timer** configurable (15/30/60/90 min).
 - **Notificaciones de escritorio** al cambiar la canción en radio.
 - **Historial de canciones de la radio** — las últimas 500 que anuncian las emisoras, con hora y emisora; copiar «artista - canción» con un clic.
+- **Grabar la radio** — guarda el audio original de la emisora, sin recodificar, en `Música/ÆRx Grabaciones`; si la emisora anuncia los títulos, un archivo por canción cortado en el punto exacto.
 - **Caché persistente** de la lista MP3 y carpeta de música configurable con escaneo recursivo.
 - **Interfaz responsiva** con panel lateral adaptable (`Adw.OverlaySplitView`).
 - **Atajos de teclado** — `Espacio` play/pause (detener/reconectar en radio) · `←/→` anterior/siguiente · `M` silenciar.

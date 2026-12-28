@@ -98,12 +98,22 @@ class SettingsMixin:
         self._notif_check_btn.connect('toggled', self._on_settings_changed)
         box.append(self._notif_check_btn)
 
+        self._record_split_btn = Gtk.CheckButton(
+            label='Al grabar la radio, guardar cada canción en un archivo')
+        self._record_split_btn.set_tooltip_text(
+            'Solo si la emisora anuncia los títulos. Las grabaciones se '
+            'guardan en la carpeta Música, en «ÆRx Grabaciones».')
+        self._record_split_btn.set_active(self._config.get('record_split', True))
+        self._record_split_btn.connect('toggled', self._on_settings_changed)
+        box.append(self._record_split_btn)
+
         return box
     def _on_settings_changed(self, _btn=None):
         self._check_updates_on_startup = self._update_check_btn.get_active()
         self._desktop_notifications    = self._notif_check_btn.get_active()
         self._config['check_updates_on_startup'] = self._check_updates_on_startup
         self._config['desktop_notifications']    = self._desktop_notifications
+        self._config['record_split']             = self._record_split_btn.get_active()
         threading.Thread(target=lambda: save_config(self._config), daemon=True).start()
     # ── Comprobación de actualizaciones al iniciar ──────────────────────────────
 
