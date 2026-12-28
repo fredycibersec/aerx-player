@@ -7,7 +7,7 @@ no escribir la configuración en cada paso de una barra.
 
 import threading
 
-from gi.repository import GLib, Gtk
+from gi.repository import Adw, GLib, Gtk
 
 from aerx.core import equalizer as eq
 from aerx import i18n
@@ -56,22 +56,48 @@ class EqualizerMixin:
         preset_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         preset_lbl = Gtk.Label(label=_('Preajuste'), xalign=0)
         preset_lbl.add_css_class('dim-label')
+        preset_lbl.set_hexpand(True)
         preset_row.append(preset_lbl)
-        self._eq_preset_names = list(eq.PRESETS) + [eq.CUSTOM]
-        # Los nombres guardados y comparados son los españoles; solo se
-        # traduce lo que se muestra.
-        self._eq_preset = Gtk.DropDown.new_from_strings(
-            [i18n._(n) for n in self._eq_preset_names])
-        self._eq_preset.set_hexpand(True)
-        self._eq_preset.update_property([Gtk.AccessibleProperty.LABEL], [_('Preajuste del ecualizador')])
-        self._eq_preset.connect('notify::selected', self._on_eq_preset)
-        preset_row.append(self._eq_preset)
         reset = Gtk.Button(label=_('Restablecer'))
         reset.add_css_class('flat')
         reset.set_tooltip_text(_('Poner todas las bandas a 0 dB'))
         reset.connect('clicked', lambda _b: self._set_eq_gains(eq.FLAT))
         preset_row.append(reset)
         box.append(preset_row)
+
+        # Botones en lugar de un Gtk.DropDown: su lista es un desplegable
+        # dentro de este y, al cerrarla, GTK 4 deja de cerrar el del
+        # ecualizador al pulsar fuera. Los nombres guardados y comparados
+        # son los españoles; solo se traduce lo que se muestra.
+        self._eq_preset_names = list(eq.PRESETS) + [eq.CUSTOM]
+        if hasattr(Adw, 'WrapBox'):          # libadwaita 1.7+: fluyen como texto
+            # Sin ancho natural fijo pediría una sola línea con todos.
+            self._eq_preset_box = Adw.WrapBox(child_spacing=4, line_spacing=4,
+                                              natural_line_length=460)
+        else:
+            self._eq_preset_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE,
+                                              max_children_per_line=4,
+                                              column_spacing=4, row_spacing=4)
+        self._eq_preset_box.add_css_class('eq-presets')
+        self._eq_preset_box.update_property([Gtk.AccessibleProperty.LABEL], [_('Preajuste del ecualizador')])
+        self._eq_preset_btns = {}
+        group = None
+        for name in self._eq_preset_names:
+            btn = Gtk.ToggleButton(label=i18n._(name))
+            if group is None:
+                group = btn
+            else:
+                btn.set_group(group)
+            if name == eq.CUSTOM:
+                # Solo indica que las bandas no coinciden con un preajuste.
+                btn.set_can_target(False)
+                btn.set_focusable(False)
+            btn.connect('toggled', self._on_eq_preset, name)
+            self._eq_preset_btns[name] = btn
+            self._eq_preset_box.append(btn)
+            if isinstance(self._eq_preset_box, Gtk.FlowBox):
+                btn.get_parent().set_focusable(False)   # el foco, en el botón
+        box.append(self._eq_preset_box)
 
         self._eq_bands_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4,
                                      homogeneous=True)
@@ -134,8 +160,12 @@ class EqualizerMixin:
             if not self._eq_scales:
                 return
             self._eq_switch.set_active(self._eq_enabled)
-            self._eq_preset.set_selected(self._eq_preset_names.index(name))
-            self._eq_preset.set_sensitive(self._eq_enabled)
+            self._eq_preset_btns[name].set_active(True)
+            custom = self._eq_preset_btns[eq.CUSTOM]
+            if isinstance(self._eq_preset_box, Gtk.FlowBox):
+                custom = custom.get_parent()
+            custom.set_visible(name == eq.CUSTOM)
+            self._eq_preset_box.set_sensitive(self._eq_enabled)
             self._eq_bands_box.set_sensitive(self._eq_enabled)
             for scale, g in zip(self._eq_scales, self._eq_gains):
                 if scale.get_value() != g:
@@ -163,15 +193,11 @@ class EqualizerMixin:
         if not self._eq_syncing:
             self._set_eq_enabled(switch.get_active())
 
-    def _on_eq_preset(self, dropdown, _pspec):
-        if self._eq_syncing:
+    def _on_eq_preset(self, btn, name):
+        if self._eq_syncing or not btn.get_active():
             return
-        name = self._eq_preset_names[dropdown.get_selected()]
         if name in eq.PRESETS:
             self._set_eq_gains(eq.PRESETS[name])
-        else:
-            # «Personalizado» no es un preajuste: se queda como estaba.
-            self._sync_eq_widgets()
 
     def _on_eq_band(self, scale, index):
         if self._eq_syncing:

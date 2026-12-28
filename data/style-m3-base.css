@@ -213,6 +213,21 @@ list.navigation-sidebar row:selected label {
     opacity: 1;
 }
 
+/* Preajustes del ecualizador (M3 filter chip): botones en el propio
+ * desplegable en lugar de una lista anidada, que en GTK 4 deja el
+ * desplegable sin cerrarse al pulsar fuera. */
+.eq-presets button {
+    border-radius: 9999px;
+    padding: 4px 12px;
+    min-height: 0;
+    font-weight: 500;
+}
+
+.eq-presets button:checked {
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+}
+
 /* ── Campos de texto (M3 outlined text field) ── */
 
 entry {
@@ -327,9 +342,16 @@ scale.m3-wavy slider {
 
 /* ── Switches ── */
 
+/* El fondo apagado sale del color del texto (como en libadwaita): en los
+ * esquemas, surface_variant coincide con el fondo de los desplegables y el
+ * interruptor quedaba reducido a la bolita blanca. */
 switch {
     border-radius: 9999px;
-    background-color: @surface_variant_color;
+    background-color: alpha(currentColor, 0.22);
+}
+
+switch:hover:not(:checked) {
+    background-color: alpha(currentColor, 0.30);
 }
 
 switch:checked {
