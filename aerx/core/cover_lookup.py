@@ -6,7 +6,7 @@ Fallback: iTunes Search API, used when MusicBrainz has no match or no cover.
 
 import logging
 import json
-import netsafe
+from . import netsafe
 import re
 import threading
 import urllib.parse

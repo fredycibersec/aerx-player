@@ -74,7 +74,9 @@ modules:
           - assets/screenshots
     build-commands:
       - install -d "${FLATPAK_DEST}/share/aerx-player"
-      - for f in *.py; do install -m644 "$f" "${FLATPAK_DEST}/share/aerx-player/$f"; done
+      - install -m644 main.py "${FLATPAK_DEST}/share/aerx-player/main.py"
+      - find aerx -name '*.py' -not -path '*/__pycache__/*'
+        -exec install -Dm644 {} "${FLATPAK_DEST}/share/aerx-player/{}" \;
       - cp -r data "${FLATPAK_DEST}/share/aerx-player/data"
       - install -Dm755 packaging/flatpak/aerx-player.sh "${FLATPAK_DEST}/bin/aerx-player"
       - sed -e 's|^Exec=.*|Exec=aerx-player|' -e '/^TryExec=/d' -e 's|^Icon=.*|Icon=es.aerx.player|'

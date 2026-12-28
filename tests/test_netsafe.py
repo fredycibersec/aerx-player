@@ -1,4 +1,4 @@
-import netsafe
+from aerx.core import netsafe
 import pytest
 
 

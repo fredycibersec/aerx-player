@@ -1,7 +1,7 @@
 """Radio Browser API client – fetches online stations by country/tag."""
 
 import threading
-import netsafe
+from . import netsafe
 import json
 from typing import Callable, Optional
 

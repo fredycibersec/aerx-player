@@ -208,15 +208,26 @@ python3 -m pytest tests
 
 ```
 aerx-player/
-├── main.py              # Ventana principal, UI GTK4/Adwaita
-├── player.py            # Reproductor GStreamer con soporte ICY
-├── radio_browser.py     # Cliente API Radio Browser
-├── podcasts.py          # Búsqueda, RSS y descarga de podcasts
-├── metadata.py          # Lectura de etiquetas ID3/FLAC/MP4
-├── cover_lookup.py       # Búsqueda automática de carátula (MusicBrainz/iTunes)
-├── update_check.py      # Comprobación de nuevas versiones vía GitHub Releases
-├── netsafe.py           # Validación de URLs, emisoras importadas, descargas e imágenes
-├── mpris.py             # Teclas multimedia y controles del escritorio (MPRIS)
+├── main.py              # Punto de entrada (también: python3 -m aerx)
+├── aerx/                # Código de la aplicación
+│   ├── paths.py         # Rutas de datos y configuración (sin GTK)
+│   ├── storage.py       # Lectura y guardado de configuración, caché y podcasts
+│   ├── formatting.py    # Formato de duraciones y fechas
+│   ├── core/            # Lógica sin interfaz
+│   │   ├── player.py         # Reproductor GStreamer con soporte ICY
+│   │   ├── radio_browser.py  # Cliente API Radio Browser
+│   │   ├── podcasts.py       # Búsqueda, RSS y descarga de podcasts
+│   │   ├── metadata.py       # Lectura de etiquetas ID3/FLAC/MP4
+│   │   ├── cover_lookup.py   # Carátula automática (MusicBrainz/iTunes)
+│   │   ├── update_check.py   # Nuevas versiones vía GitHub Releases
+│   │   └── netsafe.py        # Validación de URLs, importaciones, descargas e imágenes
+│   ├── desktop/
+│   │   └── mpris.py          # Teclas multimedia y controles del escritorio (MPRIS)
+│   └── ui/              # Interfaz GTK4/Adwaita
+│       ├── app.py            # Gtk.Application y main()
+│       ├── rows.py           # Filas de las listas
+│       ├── visualizer.py     # Visualizadores de espectro (Cairo)
+│       └── window/           # Ventana principal, repartida en mixins por página/función
 ├── tests/               # Tests (pytest) y ficheros de audio de prueba
 ├── packaging/flatpak/   # Manifiesto Flatpak y metadatos AppStream
 ├── site/                # Web del proyecto (GitHub Pages)

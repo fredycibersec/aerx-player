@@ -6,7 +6,7 @@ import pytest
 
 mutagen = pytest.importorskip('mutagen')
 
-import metadata  # noqa: E402
+from aerx.core import metadata  # noqa: E402
 from mutagen.flac import FLAC, Picture  # noqa: E402
 from mutagen.id3 import APIC, ID3  # noqa: E402
 from mutagen.oggopus import OggOpus  # noqa: E402

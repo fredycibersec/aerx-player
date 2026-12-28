@@ -35,11 +35,11 @@ install -d \
     "$STAGE/usr/share/icons/hicolor/scalable/apps" \
     "$STAGE/usr/share/doc/$PKG_NAME"
 
-# Fuentes Python
-# Todos los módulos de la raíz (antes iba una lista fija y los nuevos se quedaban fuera).
-for f in $(cd "$APP_DIR" && ls *.py); do
-    f="$(basename "$f")"
-    install -m644 "$APP_DIR/$f" "$STAGE/$INSTALL_DIR/$f"
+# Fuentes Python: el lanzador main.py y el paquete aerx/ completo (todos sus
+# módulos, sin cachés: así los módulos nuevos no se quedan fuera).
+install -m644 "$APP_DIR/main.py" "$STAGE/$INSTALL_DIR/main.py"
+(cd "$APP_DIR" && find aerx -name '*.py' -not -path '*/__pycache__/*') | while read -r f; do
+    install -Dm644 "$APP_DIR/$f" "$STAGE/$INSTALL_DIR/$f"
 done
 
 # Datos

@@ -1,7 +1,7 @@
 """Check GitHub Releases for a newer ÆRx Player version."""
 
 import json
-import netsafe
+from . import netsafe
 import re
 import threading
 from typing import Callable

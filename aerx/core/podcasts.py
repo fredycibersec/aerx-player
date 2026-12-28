@@ -4,7 +4,7 @@ el callback se llama tal cual desde el hilo worker — quien toca widgets
 GTK debe envolverlo en GLib.idle_add por su cuenta."""
 
 import json
-import netsafe
+from . import netsafe
 import os
 import threading
 from typing import Callable, Optional

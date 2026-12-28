@@ -1,4 +1,4 @@
-import podcasts
+from aerx.core import podcasts
 import pytest
 
 FEED = """<?xml version="1.0" encoding="UTF-8"?>
