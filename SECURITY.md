@@ -2,12 +2,12 @@
 
 ## Versiones soportadas
 
-ÆRx Player está en la versión **1.2.1**. Solo la última versión publicada recibe correcciones de seguridad.
+ÆRx Player está en la versión **1.2.2**. Solo la última versión publicada recibe correcciones de seguridad.
 
 | Versión      | Soportada |
 |--------------|-----------|
-| 1.2.1 (.deb y Flatpak) | ✅ |
-| 1.2          | ❌ (actualiza a la 1.2.1) |
+| 1.2.2 (.deb y Flatpak) | ✅ |
+| 1.2.1, 1.2   | ❌ (actualiza a la 1.2.2) |
 | 1.1          | ❌ (actualiza a la 1.2) |
 | 1.0, 1.01    | ❌ (actualiza a la 1.2) |
 | < 1.0 (RadioES 1.x, 0.99-beta, 0.99-beta2, 0.99-beta3) | ❌ |
