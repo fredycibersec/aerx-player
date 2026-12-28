@@ -71,9 +71,9 @@ jobs:
           # El builder sandboxeado necesita un bus de sesión (no hay en CI).
           dbus-run-session -- flatpak run org.flatpak.Builder --user --force-clean \
             --disable-rofiles-fuse --repo=repo build-dir \
-            packaging/flatpak/es.aerx.player.yml
+            packaging/flatpak/io.github.fredycibersec.AerxPlayer.yml
           flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
-            repo "${{ steps.name.outputs.bundle }}" es.aerx.player
+            repo "${{ steps.name.outputs.bundle }}" io.github.fredycibersec.AerxPlayer
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

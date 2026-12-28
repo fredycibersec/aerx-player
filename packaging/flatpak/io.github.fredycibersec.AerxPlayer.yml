@@ -2,9 +2,9 @@
 #
 # Construir e instalar en local (desde la raíz del repo):
 #   flatpak run org.flatpak.Builder --user --install --force-clean \
-#       --install-deps-from=flathub build-dir packaging/flatpak/es.aerx.player.yml
+#       --install-deps-from=flathub build-dir packaging/flatpak/io.github.fredycibersec.AerxPlayer.yml
 # CI (.github/workflows/build-release.yml) genera además el .flatpak de cada release.
-id: es.aerx.player
+id: io.github.fredycibersec.AerxPlayer
 runtime: org.gnome.Platform
 runtime-version: '51'
 sdk: org.gnome.Sdk
@@ -81,14 +81,14 @@ modules:
       - install -d "${FLATPAK_DEST}/share/aerx-player/po"
       - install -m644 po/*.po "${FLATPAK_DEST}/share/aerx-player/po/"
       - install -Dm755 packaging/flatpak/aerx-player.sh "${FLATPAK_DEST}/bin/aerx-player"
-      - sed -e 's|^Exec=.*|Exec=aerx-player|' -e '/^TryExec=/d' -e 's|^Icon=.*|Icon=es.aerx.player|'
-        aerx-player.desktop > es.aerx.player.desktop
-      - install -Dm644 es.aerx.player.desktop "${FLATPAK_DEST}/share/applications/es.aerx.player.desktop"
+      - sed -e 's|^Exec=.*|Exec=aerx-player|' -e '/^TryExec=/d' -e 's|^Icon=.*|Icon=io.github.fredycibersec.AerxPlayer|'
+        io.github.fredycibersec.AerxPlayer.desktop > io.github.fredycibersec.AerxPlayer.desktop.out
+      - install -Dm644 io.github.fredycibersec.AerxPlayer.desktop.out "${FLATPAK_DEST}/share/applications/io.github.fredycibersec.AerxPlayer.desktop"
       - for s in 16 32 48 64 128 256 512; do
           install -Dm644 "data/icons/hicolor/${s}x${s}/apps/aerx-player.png"
-                         "${FLATPAK_DEST}/share/icons/hicolor/${s}x${s}/apps/es.aerx.player.png";
+                         "${FLATPAK_DEST}/share/icons/hicolor/${s}x${s}/apps/io.github.fredycibersec.AerxPlayer.png";
         done
       - install -Dm644 data/icons/hicolor/scalable/apps/aerx-player.svg
-                       "${FLATPAK_DEST}/share/icons/hicolor/scalable/apps/es.aerx.player.svg"
-      - install -Dm644 packaging/flatpak/es.aerx.player.metainfo.xml
-                       "${FLATPAK_DEST}/share/metainfo/es.aerx.player.metainfo.xml"
+                       "${FLATPAK_DEST}/share/icons/hicolor/scalable/apps/io.github.fredycibersec.AerxPlayer.svg"
+      - install -Dm644 packaging/flatpak/io.github.fredycibersec.AerxPlayer.metainfo.xml
+                       "${FLATPAK_DEST}/share/metainfo/io.github.fredycibersec.AerxPlayer.metainfo.xml"

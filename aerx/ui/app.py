@@ -15,7 +15,7 @@ GLib.set_application_name('ÆRx Player')
 os.environ.setdefault(
     'PULSE_PROP', "application.name='ÆRx Player' application.icon_name=aerx-player")
 
-from aerx import paths
+from aerx import APP_ID, paths
 
 from aerx.ui.window import RadioWindow
 
@@ -25,7 +25,7 @@ from aerx.ui.window import RadioWindow
 class RadioApp(Adw.Application):
     def __init__(self):
         super().__init__(
-            application_id='es.aerx.player',
+            application_id=APP_ID,
             flags=Gio.ApplicationFlags.DEFAULT_FLAGS,
         )
         self.restart_requested = False   # lo activa el actualizador

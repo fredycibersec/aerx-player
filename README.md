@@ -116,7 +116,7 @@ Descarga `aerx-player_<versión>.flatpak` desde [Releases](../../releases/latest
 
 ```bash
 flatpak install --user ./aerx-player_1.1.flatpak
-flatpak run es.aerx.player
+flatpak run io.github.fredycibersec.AerxPlayer
 ```
 
 La primera vez descarga el runtime de GNOME desde Flathub (hace falta tener Flathub configurado: `flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo`). La versión Flatpak funciona aislada: tiene acceso a la red, al audio y a tu carpeta de Música; otras carpetas se pueden elegir desde Ajustes.
@@ -124,8 +124,17 @@ La primera vez descarga el runtime de GNOME desde Flathub (hace falta tener Flat
 Para desinstalar:
 
 ```bash
+flatpak uninstall io.github.fredycibersec.AerxPlayer
+```
+
+**Si tenías el Flatpak de la 1.1** (identificador `es.aerx.player`): desde la 1.2 la app se llama `io.github.fredycibersec.AerxPlayer` y Flatpak la trata como otra aplicación. Para conservar favoritos, podcasts y ajustes, antes de abrir la nueva por primera vez:
+
+```bash
+cp -a ~/.var/app/es.aerx.player/. ~/.var/app/io.github.fredycibersec.AerxPlayer/
 flatpak uninstall es.aerx.player
 ```
+
+Con el paquete `.deb` no hace falta nada: los datos siguen en `~/.local/share/aerx-player/`.
 
 ### Verificar la descarga
 
@@ -181,7 +190,7 @@ bash build-deb.sh
 ```bash
 flatpak install --user flathub org.flatpak.Builder
 flatpak run org.flatpak.Builder --user --install --force-clean \
-    --install-deps-from=flathub build-dir packaging/flatpak/es.aerx.player.yml
+    --install-deps-from=flathub build-dir packaging/flatpak/io.github.fredycibersec.AerxPlayer.yml
 ```
 
 **CI/CD:** `.github/workflows/ci.yml` pasa el lint (`ruff`) y los tests (`pytest`) en cada push y pull request. Al crear un tag `v*`, `.github/workflows/build-release.yml` los vuelve a pasar, construye el `.deb` y el `.flatpak`, genera `SHA256SUMS` y la atestación de procedencia, y lo publica todo en la release.
@@ -243,7 +252,7 @@ aerx-player/
 │   ├── icons/            # Tema de iconos hicolor (16–512 px) y símbolo de marca
 │   ├── style-m3-*.css    # Estilos Material Design 3
 │   └── spanish_stations.json   # Emisoras preconfiguradas
-├── aerx-player.desktop   # Entrada del lanzador de aplicaciones
+├── io.github.fredycibersec.AerxPlayer.desktop   # Entrada del lanzador de aplicaciones
 ├── build-deb.sh          # Script para generar el .deb
 ├── install.sh            # Instalador para ejecutar desde fuente
 └── dist/                 # Paquetes .deb y .flatpak generados

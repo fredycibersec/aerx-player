@@ -30,7 +30,7 @@ Este es un proyecto de código abierto mantenido en tiempo libre por una sola pe
 - Descarga y reproducción de streams de radio y episodios de podcast (URLs remotas vía GStreamer/`requests`).
 - Escritura de etiquetas ID3/FLAC/MP4 y carátulas en ficheros locales.
 - Peticiones a APIs de terceros: [Radio Browser](https://www.radio-browser.info/), [MusicBrainz](https://musicbrainz.org/)/[Cover Art Archive](https://coverartarchive.org/), [iTunes Search API](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/) y comprobación de actualizaciones contra GitHub Releases.
-- Ficheros de configuración y caché en `~/.local/share/aerx-player/` (en Flatpak, `~/.var/app/es.aerx.player/data/aerx-player/`).
+- Ficheros de configuración y caché en `~/.local/share/aerx-player/` (en Flatpak, `~/.var/app/io.github.fredycibersec.AerxPlayer/data/aerx-player/`).
 - Interfaz MPRIS en el bus de sesión (`org.mpris.MediaPlayer2.aerx_player`).
 
 Las releases se publican desde GitHub Actions con `SHA256SUMS` y atestación de procedencia (`gh attestation verify <fichero> --repo fredycibersec/aerx-player`).

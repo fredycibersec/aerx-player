@@ -48,8 +48,10 @@ echo "==> Instalando entrada del lanzador…"
 DESK_DIR="$HOME/.local/share/applications"
 mkdir -p "$DESK_DIR"
 
-sed "s|AERX_BIN|$BINARY|g" "$APP_DIR/aerx-player.desktop" \
-    > "$DESK_DIR/aerx-player.desktop"
+sed "s|AERX_BIN|$BINARY|g" "$APP_DIR/io.github.fredycibersec.AerxPlayer.desktop" \
+    > "$DESK_DIR/io.github.fredycibersec.AerxPlayer.desktop"
+# Nombre anterior a la 1.2
+rm -f "$DESK_DIR/aerx-player.desktop"
 
 # Refresh desktop database
 update-desktop-database "$DESK_DIR" 2>/dev/null || true

@@ -10,4 +10,5 @@ Estructura del paquete:
 """
 
 APP_VERSION = '1.1'
+APP_ID = 'io.github.fredycibersec.AerxPlayer'
 KOFI_URL    = 'https://ko-fi.com/saruman_dev'

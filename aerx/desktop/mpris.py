@@ -15,6 +15,8 @@ from typing import Protocol
 
 from gi.repository import Gio, GLib
 
+from aerx import APP_ID
+
 log = logging.getLogger('aerx.mpris')
 
 BUS_NAME  = 'org.mpris.MediaPlayer2.aerx_player'
@@ -22,7 +24,7 @@ OBJ_PATH  = '/org/mpris/MediaPlayer2'
 ROOT_IFACE   = 'org.mpris.MediaPlayer2'
 PLAYER_IFACE = 'org.mpris.MediaPlayer2.Player'
 NO_TRACK  = '/org/mpris/MediaPlayer2/TrackList/NoTrack'
-TRACK_ID  = '/es/aerx/player/track/current'
+TRACK_ID  = '/io/github/fredycibersec/AerxPlayer/track/current'
 
 _XML = """
 <node>
@@ -229,5 +231,5 @@ class Mpris:
 
 
 def desktop_entry_name() -> str:
-    """Nombre del .desktop (sin extensión): el app-id en Flatpak."""
-    return os.environ.get('FLATPAK_ID') or 'aerx-player'
+    """Nombre del .desktop (sin extensión): el app-id en todas las instalaciones."""
+    return os.environ.get('FLATPAK_ID') or APP_ID

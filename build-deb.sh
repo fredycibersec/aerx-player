@@ -82,9 +82,9 @@ LAUNCHER
 chmod 755 "$STAGE/usr/bin/aerx"
 
 # Entrada del escritorio
-sed "s|AERX_BIN|/usr/bin/aerx|g" "$APP_DIR/aerx-player.desktop" \
-    > "$STAGE/usr/share/applications/aerx-player.desktop"
-chmod 644 "$STAGE/usr/share/applications/aerx-player.desktop"
+sed "s|AERX_BIN|/usr/bin/aerx|g" "$APP_DIR/io.github.fredycibersec.AerxPlayer.desktop" \
+    > "$STAGE/usr/share/applications/io.github.fredycibersec.AerxPlayer.desktop"
+chmod 644 "$STAGE/usr/share/applications/io.github.fredycibersec.AerxPlayer.desktop"
 
 # Iconos (icono de app ÆRx Player, ver assets/branding/aerx-player-icon.svg)
 for SIZE in 16 32 48 64 128 256 512; do

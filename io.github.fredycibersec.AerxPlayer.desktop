@@ -23,4 +23,6 @@ Keywords[ca]=ràdio;música;mp3;emissores;àudio;podcast;espectre;
 Keywords[gl]=radio;música;mp3;emisoras;audio;podcast;espectro;
 Keywords[eu]=irratia;musika;mp3;irrati-kateak;audioa;podcast;espektroa;
 StartupNotify=true
-StartupWMClass=es.aerx.player
+StartupWMClass=io.github.fredycibersec.AerxPlayer
+# Antes se instalaba con estos nombres: así GNOME conserva el anclaje al dock
+X-Flatpak-RenamedFrom=aerx-player.desktop;es.aerx.player.desktop;
