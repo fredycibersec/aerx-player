@@ -147,9 +147,7 @@ class LayoutMixin:
 
         self._nav_list.select_row(self._nav_rows['home'])
 
-        key_ctrl = Gtk.EventControllerKey()
-        key_ctrl.connect('key-pressed', self._on_key_pressed)
-        self.add_controller(key_ctrl)
+        self._install_shortcuts()
     _NAV_LABELS = {
         'radio': 'Radio', 'local': 'Música local', 'favorites': 'Favoritos',
         'podcasts': 'Podcasts',

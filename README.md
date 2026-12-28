@@ -52,7 +52,7 @@
 - **Actualización desde la app** — con el paquete `.deb`, el aviso de versión nueva tiene un botón «Actualizar»: descarga el paquete, lo comprueba con el `SHA256SUMS` de la release, lo instala (pide la contraseña de administrador) y ofrece reiniciar.
 - **Caché persistente** de la lista MP3 y carpeta de música configurable con escaneo recursivo.
 - **Interfaz responsiva** con panel lateral adaptable (`Adw.OverlaySplitView`).
-- **Atajos de teclado** — `Espacio` play/pause (detener/reconectar en radio) · `←/→` anterior/siguiente · `M` silenciar.
+- **Atajos de teclado** — `Espacio` play/pause (detener/reconectar en radio) · `←/→` anterior/siguiente (±15/30 s en podcasts) · `Ctrl+↑/↓` volumen · `M` silenciar · `<`/`>` velocidad del podcast · `Ctrl+R` grabar · `Ctrl+E` ecualizador · `Ctrl+F` buscar · `Ctrl+M` reproductor compacto. Con `Ctrl+?` o `F1` se abre la lista completa; mientras escribes en el buscador, las teclas sueltas siguen siendo texto.
 - **Teclas multimedia y controles del escritorio (MPRIS)** — título, artista y carátula en el panel de GNOME/KDE y en la pantalla de bloqueo.
 - **Radio sin cortes** — en directo no hay pausa: el botón detiene y reconecta al punto en directo, y si el stream se corta se reintenta solo (hasta 3 veces).
 - **Recuerda la sesión** — al abrir deja preparada la última emisora o canción y vuelve al modo mini si lo dejaste así.

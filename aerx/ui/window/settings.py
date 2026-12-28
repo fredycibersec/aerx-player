@@ -107,6 +107,13 @@ class SettingsMixin:
         self._record_split_btn.connect('toggled', self._on_settings_changed)
         box.append(self._record_split_btn)
 
+        keys_btn = Gtk.Button(label='Ver los atajos de teclado')
+        keys_btn.set_halign(Gtk.Align.START)
+        keys_btn.set_margin_top(16)
+        keys_btn.set_tooltip_text('Ctrl+?')
+        keys_btn.connect('clicked', lambda _b: self._show_shortcuts())
+        box.append(keys_btn)
+
         # Con desplazamiento: si no, cada opción nueva sube el alto mínimo de
         # toda la ventana y Adw acaba recortando la barra de controles.
         scroll = Gtk.ScrolledWindow()

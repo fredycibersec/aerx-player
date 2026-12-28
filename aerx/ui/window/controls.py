@@ -3,7 +3,7 @@
 import threading
 
 from gi.repository import (
-    Gtk, Adw, GLib, Gdk,
+    Gtk, Adw, GLib,
 )
 
 from aerx.storage import save_config
@@ -177,20 +177,6 @@ class ControlsMixin:
         return False
 # ── Keyboard shortcuts ─────────────────────────────────────────────────────────
 
-    def _on_key_pressed(self, _ctrl, keyval, _keycode, _state):
-        if keyval == Gdk.KEY_space:
-            self._on_play_pause(None)
-            return True
-        if keyval == Gdk.KEY_Left:
-            self._on_prev_track(None)
-            return True
-        if keyval == Gdk.KEY_Right:
-            self._on_next_track(None)
-            return True
-        if keyval in (Gdk.KEY_m, Gdk.KEY_M):
-            self._toggle_mute()
-            return True
-        return False
     def _on_vol_btn_clicked(self, _btn):
         self._toggle_mute()
     def _toggle_mute(self):

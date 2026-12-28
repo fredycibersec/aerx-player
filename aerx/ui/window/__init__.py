@@ -25,6 +25,7 @@ from aerx.ui.window.speed import PODCAST_RATES, PodcastSpeedMixin
 from aerx.ui.window.recording import RecordingMixin
 from aerx.ui.window.updater import UpdaterMixin
 from aerx.ui.window.equalizer import EqualizerMixin
+from aerx.ui.window.shortcuts import ShortcutsMixin
 
 from aerx.ui.rows import GenreHeaderRow, StationRow
 from aerx.core.player import Player
@@ -56,6 +57,7 @@ class RadioWindow(
         RecordingMixin,
         UpdaterMixin,
         EqualizerMixin,
+        ShortcutsMixin,
         Adw.ApplicationWindow):
     """Ventana principal. Cada mixin aporta una parte (página, reproducción,
     integración con el escritorio…); todos comparten el estado de `self`,
