@@ -326,11 +326,11 @@ msgstr "Partikulak"
 msgid "Modo: {mode}"
 msgstr "Modua: {mode}"
 
-#: aerx/ui/window/controls.py:25 aerx/ui/window/nowplaying.py:160 aerx/ui/window/speed.py:89
+#: aerx/ui/window/controls.py:25 aerx/ui/window/nowplaying.py:165 aerx/ui/window/speed.py:89
 msgid "Anterior"
 msgstr "Aurrekoa"
 
-#: aerx/ui/window/controls.py:35 aerx/ui/window/controls.py:156 aerx/ui/window/nowplaying.py:170
+#: aerx/ui/window/controls.py:35 aerx/ui/window/controls.py:156 aerx/ui/window/nowplaying.py:175
 msgid "Reproducir"
 msgstr "Erreproduzitu"
 
@@ -338,7 +338,7 @@ msgstr "Erreproduzitu"
 msgid "Detener"
 msgstr "Gelditu"
 
-#: aerx/ui/window/controls.py:50 aerx/ui/window/nowplaying.py:177 aerx/ui/window/speed.py:91
+#: aerx/ui/window/controls.py:50 aerx/ui/window/nowplaying.py:182 aerx/ui/window/speed.py:91
 msgid "Siguiente"
 msgstr "Hurrengoa"
 
@@ -346,7 +346,7 @@ msgstr "Hurrengoa"
 msgid "Modo: Secuencial"
 msgstr "Modua: sekuentziala"
 
-#: aerx/ui/window/controls.py:78 aerx/ui/window/nowplaying.py:198
+#: aerx/ui/window/controls.py:78 aerx/ui/window/nowplaying.py:203
 msgid "Posición de reproducción"
 msgstr "Erreprodukzioaren posizioa"
 
@@ -698,7 +698,7 @@ msgstr "Irrati nabarmenak"
 msgid "Mostrar/ocultar panel lateral"
 msgstr "Erakutsi/ezkutatu alboko panela"
 
-#: aerx/ui/window/layout.py:46 aerx/ui/window/nowplaying.py:269
+#: aerx/ui/window/layout.py:46 aerx/ui/window/nowplaying.py:274
 msgid "Modo mini"
 msgstr "Mini modua"
 
@@ -805,15 +805,15 @@ msgstr "Ordenatu: artista"
 msgid "Ordenar: Álbum"
 msgstr "Ordenatu: albuma"
 
-#: aerx/ui/window/nowplaying.py:50 aerx/ui/window/nowplaying.py:139
+#: aerx/ui/window/nowplaying.py:49 aerx/ui/window/nowplaying.py:144
 msgid "Sin reproducir"
 msgstr "Erreproduzitu gabe"
 
-#: aerx/ui/window/nowplaying.py:254
+#: aerx/ui/window/nowplaying.py:259
 msgid "Volver al modo completo"
 msgstr "Itzuli modu osora"
 
-#: aerx/ui/window/nowplaying.py:297
+#: aerx/ui/window/nowplaying.py:302
 #, python-brace-format
 msgid "{label}:"
 msgstr "{label}:"

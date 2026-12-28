@@ -322,11 +322,11 @@ msgstr ""
 msgid "Modo: {mode}"
 msgstr ""
 
-#: aerx/ui/window/controls.py:25 aerx/ui/window/nowplaying.py:160 aerx/ui/window/speed.py:89
+#: aerx/ui/window/controls.py:25 aerx/ui/window/nowplaying.py:165 aerx/ui/window/speed.py:89
 msgid "Anterior"
 msgstr ""
 
-#: aerx/ui/window/controls.py:35 aerx/ui/window/controls.py:156 aerx/ui/window/nowplaying.py:170
+#: aerx/ui/window/controls.py:35 aerx/ui/window/controls.py:156 aerx/ui/window/nowplaying.py:175
 msgid "Reproducir"
 msgstr ""
 
@@ -334,7 +334,7 @@ msgstr ""
 msgid "Detener"
 msgstr ""
 
-#: aerx/ui/window/controls.py:50 aerx/ui/window/nowplaying.py:177 aerx/ui/window/speed.py:91
+#: aerx/ui/window/controls.py:50 aerx/ui/window/nowplaying.py:182 aerx/ui/window/speed.py:91
 msgid "Siguiente"
 msgstr ""
 
@@ -342,7 +342,7 @@ msgstr ""
 msgid "Modo: Secuencial"
 msgstr ""
 
-#: aerx/ui/window/controls.py:78 aerx/ui/window/nowplaying.py:198
+#: aerx/ui/window/controls.py:78 aerx/ui/window/nowplaying.py:203
 msgid "Posición de reproducción"
 msgstr ""
 
@@ -689,7 +689,7 @@ msgstr ""
 msgid "Mostrar/ocultar panel lateral"
 msgstr ""
 
-#: aerx/ui/window/layout.py:46 aerx/ui/window/nowplaying.py:269
+#: aerx/ui/window/layout.py:46 aerx/ui/window/nowplaying.py:274
 msgid "Modo mini"
 msgstr ""
 
@@ -796,15 +796,15 @@ msgstr ""
 msgid "Ordenar: Álbum"
 msgstr ""
 
-#: aerx/ui/window/nowplaying.py:50 aerx/ui/window/nowplaying.py:139
+#: aerx/ui/window/nowplaying.py:49 aerx/ui/window/nowplaying.py:144
 msgid "Sin reproducir"
 msgstr ""
 
-#: aerx/ui/window/nowplaying.py:254
+#: aerx/ui/window/nowplaying.py:259
 msgid "Volver al modo completo"
 msgstr ""
 
-#: aerx/ui/window/nowplaying.py:297
+#: aerx/ui/window/nowplaying.py:302
 #, python-brace-format
 msgid "{label}:"
 msgstr ""

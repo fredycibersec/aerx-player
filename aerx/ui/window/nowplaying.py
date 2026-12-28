@@ -3,7 +3,7 @@
 import threading
 
 from gi.repository import (
-    Gtk, GLib, Pango,
+    Adw, Gtk, GLib, Pango,
 )
 
 from aerx.ui.rows import Mp3Row
@@ -45,7 +45,6 @@ class NowPlayingMixin:
         box.append(art_wrap)
 
         info_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        info_box.set_halign(Gtk.Align.CENTER)
 
         self._title_label = Gtk.Label(label=_('Sin reproducir'))
         self._title_label.add_css_class('title-2')
@@ -69,7 +68,13 @@ class NowPlayingMixin:
         self._album_label.set_max_width_chars(28)
         info_box.append(self._album_label)
 
-        box.append(info_box)
+        # Ancho acotado con Adw.Clamp y no con halign=CENTER: centrada, la
+        # caja se medía al ancho completo (texto en una línea) pero recibía
+        # su ancho natural, donde el texto ocupa dos; la última línea se
+        # montaba sobre los datos de debajo («Bitrate»).
+        info_clamp = Adw.Clamp(maximum_size=380, tightening_threshold=380)
+        info_clamp.set_child(info_box)
+        box.append(info_clamp)
 
         self._meta_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         self._meta_box.set_homogeneous(True)
