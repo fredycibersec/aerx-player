@@ -86,6 +86,11 @@
 </p>
 
 <p align="center">
+  <img alt="Ecualizador de 10 bandas abierto sobre la barra de reproducción" src="assets/screenshots/ecualizador.png" width="791">
+  <br><sub>Ecualizador de 10 bandas con preajustes</sub>
+</p>
+
+<p align="center">
   <img alt="Modo mini-reproductor" src="assets/screenshots/mini.png" width="396">
   <br><sub>Modo mini-reproductor — anillo ambiental y barra de progreso</sub>
 </p>
