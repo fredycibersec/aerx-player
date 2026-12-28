@@ -9,7 +9,7 @@ from gi.repository import (
 )
 
 from aerx.ui.rows import Mp3Row
-from aerx.ui.common import _pixbuf_from_bytes
+from aerx.ui.common import a11y_label, _pixbuf_from_bytes
 from aerx.storage import load_mp3_cache, save_config, save_mp3_cache
 from aerx.core import metadata as meta_mod
 
@@ -57,6 +57,7 @@ class LocalMusicMixin:
 
         self._mp3_search = Gtk.SearchEntry()
         self._mp3_search.set_placeholder_text('Buscar pista…')
+        a11y_label(self._mp3_search, 'Buscar pista')
         self._mp3_search.set_hexpand(True)
         self._mp3_search.connect('search-changed', self._filter_mp3)
         bar.append(self._mp3_search)

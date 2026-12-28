@@ -6,6 +6,7 @@ from gi.repository import (
     Gtk, GLib,
 )
 
+from aerx.ui.common import a11y_label
 from aerx.ui.rows import GenreHeaderRow, StationRow
 from aerx.storage import load_stations_file
 from aerx.core import netsafe, radio_browser
@@ -25,6 +26,7 @@ class RadioPageMixin:
 
         self._radio_search = Gtk.SearchEntry()
         self._radio_search.set_placeholder_text('Buscar emisora…')
+        a11y_label(self._radio_search, 'Buscar emisora')
         self._radio_search.set_hexpand(True)
         self._radio_search.connect('search-changed', self._filter_stations)
         search_bar.append(self._radio_search)

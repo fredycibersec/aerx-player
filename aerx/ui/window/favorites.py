@@ -8,9 +8,10 @@ from gi.repository import (
     Gtk, Adw, Gio,
 )
 
-from aerx.ui.rows import StationRow
+from aerx.ui.rows import FAV_TIPS, StationRow
 from aerx.core import netsafe, radio_browser
 from aerx.storage import save_config
+from aerx.ui.common import a11y_label
 
 
 class FavoritesMixin:
@@ -23,6 +24,7 @@ class FavoritesMixin:
 
         self._favorites_search = Gtk.SearchEntry()
         self._favorites_search.set_placeholder_text('Buscar en favoritos…')
+        a11y_label(self._favorites_search, 'Buscar en favoritos')
         self._favorites_search.set_hexpand(True)
         self._favorites_search.connect(
             'search-changed', lambda _w: self._favorites_list.invalidate_filter()
@@ -92,9 +94,11 @@ class FavoritesMixin:
         if url in self._favorites:
             self._favorites.discard(url)
             btn.set_icon_name('m3-star-outline-symbolic')
+            btn.set_tooltip_text(FAV_TIPS[0])
         else:
             self._favorites.add(url)
             btn.set_icon_name('m3-star-symbolic')
+            btn.set_tooltip_text(FAV_TIPS[1])
         self._config['favorites'] = list(self._favorites)
         threading.Thread(target=lambda: save_config(self._config), daemon=True).start()
         self._radio_list.invalidate_sort()

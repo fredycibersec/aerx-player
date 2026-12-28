@@ -10,7 +10,7 @@ from gi.repository import (
 )
 
 from aerx.ui.rows import GenreHeaderRow, Mp3Row, StationRow
-from aerx.ui.common import _pixbuf_from_bytes
+from aerx.ui.common import a11y_value, _pixbuf_from_bytes
 from aerx.formatting import fmt_time
 from aerx.core import radio_browser
 from aerx.storage import save_config
@@ -44,6 +44,9 @@ class PlaybackMixin:
     # ── Playback event handlers ────────────────────────────────────────────────
 
     def _on_station_activated(self, _listbox, row, autoplay: bool = True):
+        if isinstance(row, GenreHeaderRow):
+            row.toggle()
+            return
         if not isinstance(row, StationRow):
             return
         self._current_track_index = self._row_index(self._radio_list, row)
@@ -383,6 +386,9 @@ class PlaybackMixin:
             self._mini_seek_bar.set_value(pos / dur)
             self._mini_pos_label.set_text(self._pos_label.get_text())
             self._mini_dur_label.set_text(self._dur_label.get_text())
+            where = f'{self._pos_label.get_text()} de {self._dur_label.get_text()}'
+            a11y_value(self._seek_bar, where)
+            a11y_value(self._mini_seek_bar, where)
             if self._current_episode is not None:
                 self._maybe_save_episode_progress(pos // Gst.SECOND, dur // Gst.SECOND)
         return True

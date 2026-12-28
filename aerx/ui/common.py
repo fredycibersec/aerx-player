@@ -15,6 +15,19 @@ _HAS_OVERLAY_SPLIT = hasattr(Adw, 'OverlaySplitView')
 _HAS_BREAKPOINT    = hasattr(Adw, 'Breakpoint')
 # ── Helpers ────────────────────────────────────────────────────────────────────
 
+def a11y_label(widget: Gtk.Widget, text: str) -> None:
+    """Nombre que leen los lectores de pantalla. En un botón con texto
+    (set_label) GTK usa ese texto aunque se le dé otra etiqueta, así que
+    primero se quita la relación «etiquetado por»."""
+    widget.reset_relation(Gtk.AccessibleRelation.LABELLED_BY)
+    widget.update_property([Gtk.AccessibleProperty.LABEL], [text])
+
+
+def a11y_value(scale: Gtk.Widget, text: str) -> None:
+    """Valor legible de una barra («1:23 de 4:56», «75 %») en vez de 0,28."""
+    scale.update_property([Gtk.AccessibleProperty.VALUE_TEXT], [text])
+
+
 def _pixbuf_from_bytes(data: bytes, size: int = 200) -> GdkPixbuf.Pixbuf | None:
     if not netsafe.is_safe_image(data):
         return None

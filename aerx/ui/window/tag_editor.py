@@ -8,7 +8,7 @@ from gi.repository import (
     Gtk, Adw, GLib, Gio,
 )
 
-from aerx.ui.common import _pixbuf_from_bytes
+from aerx.ui.common import _pixbuf_from_bytes, a11y_label
 from aerx.core import cover_lookup
 from aerx.core import metadata as meta_mod
 
@@ -54,6 +54,7 @@ class TagEditorMixin:
             entry = Gtk.Entry()
             entry.set_text(value)
             entry.set_hexpand(True)
+            a11y_label(entry, hint)
 
             hint_lbl = Gtk.Label(label=hint)
             hint_lbl.add_css_class('caption')

@@ -8,7 +8,7 @@ from gi.repository import (
 
 from aerx.ui.rows import Mp3Row
 from aerx.ui.visualizer import SpectrumVisualizer
-from aerx.ui.common import _MINI_HALO_GEOMETRY, _MINI_WINDOW_SIZE, _NORMAL_MIN_SIZE
+from aerx.ui.common import a11y_label, _MINI_HALO_GEOMETRY, _MINI_WINDOW_SIZE, _NORMAL_MIN_SIZE
 from aerx.storage import save_config
 
 
@@ -156,6 +156,7 @@ class NowPlayingMixin:
         self._mini_prev_btn = Gtk.Button()
         self._mini_prev_btn.set_icon_name('m3-skip-previous-symbolic')
         self._mini_prev_btn.add_css_class('circular')
+        self._mini_prev_btn.set_tooltip_text('Anterior')
         self._mini_prev_btn.connect('clicked', self._on_prev_track)
         transport.append(self._mini_prev_btn)
 
@@ -165,12 +166,14 @@ class NowPlayingMixin:
         self._mini_play_btn.add_css_class('suggested-action')
         self._mini_play_btn.add_css_class('m3-fab')
         self._mini_play_btn.set_size_request(56, 56)
+        self._mini_play_btn.set_tooltip_text('Reproducir')
         self._mini_play_btn.connect('clicked', self._on_play_pause)
         transport.append(self._mini_play_btn)
 
         self._mini_next_btn = Gtk.Button()
         self._mini_next_btn.set_icon_name('m3-skip-next-symbolic')
         self._mini_next_btn.add_css_class('circular')
+        self._mini_next_btn.set_tooltip_text('Siguiente')
         self._mini_next_btn.connect('clicked', self._on_next_track)
         transport.append(self._mini_next_btn)
 
@@ -191,6 +194,7 @@ class NowPlayingMixin:
         self._mini_seek_bar.set_hexpand(True)
         self._mini_seek_bar.set_draw_value(False)
         self._mini_seek_bar.add_css_class('m3-wavy')
+        a11y_label(self._mini_seek_bar, 'Posición de reproducción')
         self._mini_seek_bar.connect('change-value', self._on_seek)
         self._mini_progress_box.append(self._mini_seek_bar)
 

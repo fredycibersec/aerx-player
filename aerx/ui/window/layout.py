@@ -7,7 +7,7 @@ from gi.repository import (
 )
 
 from aerx.paths import DATA_DIR
-from aerx.ui.common import _HAS_BREAKPOINT, _HAS_OVERLAY_SPLIT
+from aerx.ui.common import a11y_label, _HAS_BREAKPOINT, _HAS_OVERLAY_SPLIT
 
 log = logging.getLogger('aerx')
 
@@ -50,6 +50,7 @@ class LayoutMixin:
 
         self._header_search = Gtk.SearchEntry()
         self._header_search.set_placeholder_text('Buscar emisoras, géneros o podcasts…')
+        a11y_label(self._header_search, 'Buscar emisoras, géneros o podcasts')
         self._header_search.set_hexpand(False)
         self._header_search.set_size_request(360, -1)
         self._header_search.connect('activate', self._on_header_search)
@@ -124,7 +125,23 @@ class LayoutMixin:
             # En estrecho, la barra de controles se compacta para no pasar del
             # ancho que ya pide la cabecera (si no, Adw la recorta por la derecha).
             bp.add_setter(self._controls_bar, 'spacing', 2)
-            bp.add_setter(self._vol_scale, 'width-request', 60)
+            bp.add_setter(self._vol_scale, 'width-request', 48)
+            bp.add_setter(self._controls_bar, 'margin-start', 4)
+            bp.add_setter(self._controls_bar, 'margin-end', 4)
+            # Detener sobra en estrecho: en radio el botón principal ya
+            # detiene la emisión y en el resto basta con pausar.
+            bp.add_setter(self._stop_btn, 'visible', False)
+            bp.add_setter(self._live_lbl, 'visible', False)
+            # Los tiempos se ocultan (la barra sigue diciendo «pos de dur» a
+            # los lectores de pantalla); con ellos la de podcast pedía 572 px.
+            bp.add_setter(self._pos_label, 'visible', False)
+            bp.add_setter(self._dur_label, 'visible', False)
+            bp.connect('apply', lambda _b: self._controls_bar.add_css_class('controls-compact'))
+            bp.connect('unapply', lambda _b: self._controls_bar.remove_css_class('controls-compact'))
+            # La cabecera pedía ~620 px por el buscador de 360: en estrecho
+            # se acorta para que quepa en el mínimo de la ventana.
+            bp.add_setter(self._header_search, 'width-request', 150)
+            bp.add_setter(self._header_search, 'placeholder-text', 'Buscar…')
 
         content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         content_box.append(split_container)
@@ -193,6 +210,7 @@ class LayoutMixin:
             label.set_xalign(0)
             row_box.append(label)
             row.set_child(row_box)
+            a11y_label(row, label_text)
             self._nav_list.append(row)
             self._nav_rows[nav_id] = row
 
@@ -232,6 +250,7 @@ class LayoutMixin:
             label.set_xalign(0)
             row_box.append(label)
             row.set_child(row_box)
+            a11y_label(row, label_text)
             self._nav_list_bottom.append(row)
             self._nav_rows[nav_id] = row
 

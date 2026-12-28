@@ -162,6 +162,8 @@ class RadioWindow(
         self._update_busy         = False
         self._record_tick_id      = None
         self._record_btn          = None
+        self._stop_btn            = None
+        self._live_lbl            = None
         self._speed_btn           = None
         rate = self._config.get('podcast_rate', 1.0)
         self._podcast_rate        = rate if rate in PODCAST_RATES else 1.0

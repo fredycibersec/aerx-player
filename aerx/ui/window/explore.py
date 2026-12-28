@@ -7,6 +7,7 @@ from gi.repository import (
 
 from aerx.ui.rows import StationRow
 from aerx.core import netsafe, radio_browser
+from aerx.ui.common import a11y_label
 
 
 class ExploreMixin:
@@ -26,6 +27,7 @@ class ExploreMixin:
 
         self._explore_search = Gtk.SearchEntry()
         self._explore_search.set_placeholder_text('Buscar por género o etiqueta (p.ej. jazz, pop)…')
+        a11y_label(self._explore_search, 'Buscar emisoras por género o etiqueta')
         self._explore_search.set_hexpand(True)
         self._explore_search.connect('activate', self._on_explore_search)
         search_bar.append(self._explore_search)
@@ -115,7 +117,8 @@ class ExploreMixin:
                 continue
             url = station['url']
             already_added = url in self._station_rows
-            row = StationRow(station, is_favorite=already_added, on_toggle_fav=self._on_explore_add)
+            row = StationRow(station, is_favorite=already_added, on_toggle_fav=self._on_explore_add,
+                             fav_tips=('Añadir a tu lista de emisoras', 'Ya está en tu lista de emisoras'))
             if already_added:
                 row.set_tooltip_text('Ya está en tu lista de emisoras')
             self._explore_list.append(row)
@@ -171,18 +174,22 @@ class ExploreMixin:
 
         name_e = Gtk.Entry()
         name_e.set_placeholder_text('Nombre de la emisora *')
+        a11y_label(name_e, 'Nombre de la emisora (obligatorio)')
         form.append(name_e)
 
         url_e = Gtk.Entry()
         url_e.set_placeholder_text('URL del stream (http://…) *')
+        a11y_label(url_e, 'URL del stream (obligatoria)')
         form.append(url_e)
 
         genre_e = Gtk.Entry()
         genre_e.set_placeholder_text('Género (ej: Pop, Rock, Jazz)')
+        a11y_label(genre_e, 'Género')
         form.append(genre_e)
 
         bitrate_e = Gtk.Entry()
         bitrate_e.set_placeholder_text('Bitrate kbps (ej: 128)')
+        a11y_label(bitrate_e, 'Bitrate en kbps')
         form.append(bitrate_e)
 
         dialog.set_extra_child(form)

@@ -10,6 +10,7 @@ from gi.repository import Gtk
 
 from aerx.formatting import fmt_rate
 from aerx.storage import save_config
+from aerx.ui.common import a11y_label
 
 PODCAST_RATES = (0.8, 1.0, 1.2, 1.5, 1.75, 2.0)
 SKIP_BACK_S = 15
@@ -105,7 +106,7 @@ class PodcastSpeedMixin:
                     btn.add_css_class('circular')
                     tip = name
                 btn.set_tooltip_text(tip)
-                btn.update_property([Gtk.AccessibleProperty.LABEL], [tip])
+                a11y_label(btn, tip)
 
     def _skip_podcast(self, seconds: int):
         target = self._player.skip(seconds)

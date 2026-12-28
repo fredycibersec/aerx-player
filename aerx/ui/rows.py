@@ -12,10 +12,15 @@ from aerx.formatting import fmt_duration_short, fmt_pub_date
 
 # ── Station row widget ─────────────────────────────────────────────────────────
 
+FAV_TIPS = ('Añadir a favoritos', 'Quitar de favoritos')
+
+
 class StationRow(Gtk.ListBoxRow):
-    def __init__(self, station: dict, is_favorite: bool = False, on_toggle_fav=None):
+    def __init__(self, station: dict, is_favorite: bool = False, on_toggle_fav=None,
+                 fav_tips=FAV_TIPS):
         super().__init__()
         self.station    = station
+        self._fav_tips  = fav_tips
         self.logo_bytes = None
         self.set_margin_top(2)
         self.set_margin_bottom(2)
@@ -49,6 +54,11 @@ class StationRow(Gtk.ListBoxRow):
         if isinstance(sub, list):
             sub = ', '.join(sub[:3])
         self._sub_label = Gtk.Label(label=str(sub)[:80])
+        spoken = [station.get('name', ''), str(sub)[:80]]
+        if station.get('bitrate'):
+            spoken.append(f"{station.get('bitrate')} kbps")
+        self.update_property([Gtk.AccessibleProperty.LABEL],
+                             [', '.join(t for t in spoken if t)])
         self._sub_label.set_xalign(0)
         self._sub_label.add_css_class('caption')
         self._sub_label.add_css_class('dim-label')
@@ -67,12 +77,14 @@ class StationRow(Gtk.ListBoxRow):
         self._fav_btn.add_css_class('flat')
         self._fav_btn.add_css_class('circular')
         self._fav_btn.set_valign(Gtk.Align.CENTER)
+        self._fav_btn.set_tooltip_text(fav_tips[bool(is_favorite)])
         if on_toggle_fav:
             self._fav_btn.connect('clicked', lambda btn: on_toggle_fav(station, btn))
         box.append(self._fav_btn)
 
     def set_favorite(self, is_fav: bool):
         self._fav_btn.set_icon_name('m3-star-symbolic' if is_fav else 'm3-star-outline-symbolic')
+        self._fav_btn.set_tooltip_text(self._fav_tips[bool(is_fav)])
 
     def set_logo_bytes(self, data: bytes):
         self.logo_bytes = data
@@ -183,13 +195,16 @@ class EpisodeRow(Gtk.ListBoxRow):
 # ── Genre header row (collapsible section) ────────────────────────────────────
 
 class GenreHeaderRow(Gtk.ListBoxRow):
-    """Non-selectable row that works as a clickable collapsible section header."""
+    """Non-selectable row that works as a clickable collapsible section header.
+
+    Se pliega desde el 'row-activated' de la lista (clic, Intro o Espacio):
+    ver toggle()."""
 
     def __init__(self, genre: str, on_toggle):
         super().__init__()
         self.genre = genre
+        self._on_toggle = on_toggle
         self.set_selectable(False)
-        self.set_activatable(False)
 
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         box.set_margin_start(12)
@@ -213,14 +228,17 @@ class GenreHeaderRow(Gtk.ListBoxRow):
         self._arrow = Gtk.Image.new_from_icon_name('m3-expand-more-symbolic')
         box.append(self._arrow)
 
-        gc = Gtk.GestureClick()
-        gc.connect('released', lambda g, n, x, y: on_toggle(genre))
-        self.add_controller(gc)
+        self.update_property([Gtk.AccessibleProperty.LABEL], [f'Género {genre}'])
+        self.update_state([Gtk.AccessibleState.EXPANDED], [True])
+
+    def toggle(self):
+        self._on_toggle(self.genre)
 
     def set_collapsed(self, collapsed: bool):
         self._arrow.set_from_icon_name(
             'm3-chevron-right-symbolic' if collapsed else 'm3-expand-more-symbolic'
         )
+        self.update_state([Gtk.AccessibleState.EXPANDED], [not collapsed])
 # ── MP3 file row ───────────────────────────────────────────────────────────────
 
 class Mp3Row(Gtk.ListBoxRow):

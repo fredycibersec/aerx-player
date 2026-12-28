@@ -11,7 +11,7 @@ from gi.repository import (
 
 from aerx.ui.rows import EpisodeRow
 from aerx.paths import PODCAST_DOWNLOAD_DIR
-from aerx.ui.common import _pixbuf_from_bytes
+from aerx.ui.common import a11y_label, _pixbuf_from_bytes
 from aerx.storage import episode_download_path, save_podcasts_data
 from aerx.formatting import fmt_pub_date
 from aerx.core import podcasts, radio_browser
@@ -38,6 +38,7 @@ class PodcastPageMixin:
         search_bar.set_margin_top(8);   search_bar.set_margin_bottom(4)
         self._podcast_search = Gtk.SearchEntry()
         self._podcast_search.set_placeholder_text('Buscar podcasts…')
+        a11y_label(self._podcast_search, 'Buscar podcasts')
         self._podcast_search.set_hexpand(True)
         self._podcast_search.connect('activate', self._on_podcast_search)
         self._podcast_search.connect('search-changed', self._on_podcast_search_changed)
@@ -183,6 +184,7 @@ class PodcastPageMixin:
             lbl.set_margin_top(24); lbl.set_margin_bottom(24)
             lbl.set_margin_start(12); lbl.set_margin_end(12)
             placeholder.set_child(lbl)
+            a11y_label(placeholder, lbl.get_label())
             self._podcast_sub_list.append(placeholder)
             return
         for sub in subs:
@@ -237,6 +239,7 @@ class PodcastPageMixin:
                 lbl.set_margin_top(24); lbl.set_margin_bottom(24)
                 lbl.set_margin_start(12); lbl.set_margin_end(12)
                 placeholder.set_child(lbl)
+                a11y_label(placeholder, lbl.get_label())
                 self._podcast_results_list.append(placeholder)
                 return
             for show in shows:
@@ -278,6 +281,7 @@ class PodcastPageMixin:
                 lbl.add_css_class('dim-label')
                 lbl.set_margin_top(24); lbl.set_margin_bottom(24)
                 placeholder.set_child(lbl)
+                a11y_label(placeholder, lbl.get_label())
                 self._podcast_episode_list.append(placeholder)
                 return
             for ep in episodes:

@@ -7,6 +7,7 @@ from gi.repository import (
 )
 
 from aerx.storage import save_config
+from aerx.ui.common import a11y_label, a11y_value
 
 
 class ControlsMixin:
@@ -20,6 +21,7 @@ class ControlsMixin:
         self._prev_btn = Gtk.Button()
         self._prev_btn.set_icon_name('m3-skip-previous-symbolic')
         self._prev_btn.add_css_class('circular')
+        self._prev_btn.set_tooltip_text('Anterior')
         self._prev_btn.connect('clicked', self._on_prev_track)
         bar.append(self._prev_btn)
 
@@ -29,18 +31,22 @@ class ControlsMixin:
         self._play_btn.add_css_class('suggested-action')
         self._play_btn.add_css_class('m3-fab')
         self._play_btn.set_size_request(56, 56)
+        self._play_btn.set_tooltip_text('Reproducir')
         self._play_btn.connect('clicked', self._on_play_pause)
         bar.append(self._play_btn)
 
         stop_btn = Gtk.Button()
         stop_btn.set_icon_name('m3-stop-symbolic')
         stop_btn.add_css_class('circular')
+        stop_btn.set_tooltip_text('Detener')
         stop_btn.connect('clicked', self._on_stop)
         bar.append(stop_btn)
+        self._stop_btn = stop_btn
 
         self._next_btn = Gtk.Button()
         self._next_btn.set_icon_name('m3-skip-next-symbolic')
         self._next_btn.add_css_class('circular')
+        self._next_btn.set_tooltip_text('Siguiente')
         self._next_btn.connect('clicked', self._on_next_track)
         bar.append(self._next_btn)
 
@@ -68,6 +74,7 @@ class ControlsMixin:
         self._seek_bar.set_hexpand(True)
         self._seek_bar.set_draw_value(False)
         self._seek_bar.add_css_class('m3-wavy')
+        a11y_label(self._seek_bar, 'Posición de reproducción')
         self._seek_bar.connect('change-value', self._on_seek)
         self._progress_box.append(self._seek_bar)
 
@@ -87,6 +94,8 @@ class ControlsMixin:
         live_lbl = Gtk.Label(label='EN DIRECTO')
         live_lbl.add_css_class('caption')
         self._live_box.append(live_lbl)
+        self._live_lbl = live_lbl
+        a11y_label(live_dot, 'En directo')
         bar.append(self._live_box)
         self._live_box.set_visible(False)
         bar.append(self._build_history_button())
@@ -108,12 +117,14 @@ class ControlsMixin:
         self._vol_scale.set_draw_value(False)
         # Pista recta y fina M3 (no "wavy" como la barra de progreso).
         self._vol_scale.add_css_class('m3-linear')
+        a11y_label(self._vol_scale, 'Volumen')
+        a11y_value(self._vol_scale, f'{round(self._vol_scale.get_value() * 100)} %')
         self._vol_scale.connect('value-changed', self._on_volume_changed)
         bar.append(self._vol_scale)
 
         self._sleep_btn = Gtk.MenuButton()
         self._sleep_btn.set_icon_name('m3-alarm-symbolic')
-        self._sleep_btn.set_tooltip_text('Sleep timer')
+        self._sleep_btn.set_tooltip_text('Temporizador de apagado')
         self._sleep_btn.add_css_class('flat')
         sleep_pop = Gtk.Popover()
         sleep_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -147,6 +158,7 @@ class ControlsMixin:
             btn.set_tooltip_text(tip)
     def _on_volume_changed(self, scale):
         value = scale.get_value()
+        a11y_value(scale, f'{round(value * 100)} %')
         self._player.set_volume(value)
         self._mpris_update()
 
@@ -204,24 +216,24 @@ class ControlsMixin:
             self._sleep_timer_id = None
         self._sleep_remaining = 0
         if minutes == 0:
-            self._sleep_btn.set_tooltip_text('Sleep timer')
-            toast = Adw.Toast(title='Sleep timer desactivado')
+            self._sleep_btn.set_tooltip_text('Temporizador de apagado')
+            toast = Adw.Toast(title='Temporizador de apagado desactivado')
             toast.set_timeout(2)
             self._toast_overlay.add_toast(toast)
             return
         self._sleep_remaining = minutes
-        self._sleep_btn.set_tooltip_text(f'Sleep: {minutes} min restantes')
+        self._sleep_btn.set_tooltip_text(f'Temporizador de apagado: quedan {minutes} min')
         self._sleep_timer_id = GLib.timeout_add_seconds(60, self._tick_sleep_timer)
-        toast = Adw.Toast(title=f'Sleep timer: {minutes} minutos')
+        toast = Adw.Toast(title=f'La reproducción se detendrá en {minutes} minutos')
         toast.set_timeout(2)
         self._toast_overlay.add_toast(toast)
     def _tick_sleep_timer(self):
         self._sleep_remaining -= 1
         if self._sleep_remaining <= 0:
             self._sleep_timer_id = None
-            self._sleep_btn.set_tooltip_text('Sleep timer')
+            self._sleep_btn.set_tooltip_text('Temporizador de apagado')
             self._on_stop(None)
-            self._toast_overlay.add_toast(Adw.Toast(title='Sleep timer: reproducción detenida'))
+            self._toast_overlay.add_toast(Adw.Toast(title='Temporizador de apagado: reproducción detenida'))
             return GLib.SOURCE_REMOVE
-        self._sleep_btn.set_tooltip_text(f'Sleep: {self._sleep_remaining} min restantes')
+        self._sleep_btn.set_tooltip_text(f'Temporizador de apagado: quedan {self._sleep_remaining} min')
         return GLib.SOURCE_CONTINUE
