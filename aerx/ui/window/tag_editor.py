@@ -186,7 +186,7 @@ class TagEditorMixin:
     def _on_tags_saved(self, row, error, title, artist, album, track, cover_data,
                         editing_current_track=False, was_playing=False):
         if error:
-            self._toast_overlay.add_toast(Adw.Toast(title=_('No se pudo guardar: {error}').format(error=error)))
+            self._toast_overlay.add_toast(Adw.Toast(use_markup=False, title=_('No se pudo guardar: {error}').format(error=error)))
             return GLib.SOURCE_REMOVE
 
         new_tags = dict(row.tags)
@@ -219,7 +219,7 @@ class TagEditorMixin:
                 self._player.play(uri)
 
         self._save_mp3_cache_now()
-        toast = Adw.Toast(title=_('Etiquetas guardadas'))
+        toast = Adw.Toast(use_markup=False, title=_('Etiquetas guardadas'))
         toast.set_timeout(2)
         self._toast_overlay.add_toast(toast)
         return GLib.SOURCE_REMOVE

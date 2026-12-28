@@ -43,6 +43,8 @@ def test_demuxer_any_chunk_size():
 def test_helpers():
     assert safe_filename('AC/DC: Back <in> Black?') == 'AC DC Back in Black'
     assert safe_filename('  ...  ') == 'sin título'
+    long = safe_filename('漢字🎵' * 60)
+    assert len(long.encode('utf-8')) <= 200 and long.startswith('漢字🎵')
     assert parse_stream_title(b"StreamTitle='Caf\xc3\xa9';StreamUrl='';") == 'Café'
     assert parse_stream_title(b"StreamTitle='Caf\xe9';") == 'Café'
     assert parse_stream_title(b"StreamUrl='x';") is None
@@ -50,6 +52,10 @@ def test_helpers():
     assert format_for('audio/aacp; charset=x') == ('.aac', True)
     assert format_for('application/ogg') == ('.ogg', False)
     assert format_for('application/octet-stream', 'https://x/live.mp3') == ('.mp3', True)
+    assert format_for('audio/opus') == ('.opus', False)
+    for evil in ('audio/desktop', 'audio/sh'):
+        with pytest.raises(RecordingError):
+            format_for(evil)
     for bad in ('audio/x-mpegurl', 'application/vnd.apple.mpegurl', 'text/html'):
         with pytest.raises(RecordingError):
             format_for(bad)

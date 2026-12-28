@@ -39,7 +39,7 @@ class PlaybackMixin:
         self._mode_btn.set_tooltip_text(label)
         self._config['play_mode'] = _mode
         threading.Thread(target=lambda: save_config(self._config), daemon=True).start()
-        toast = Adw.Toast(title=label)
+        toast = Adw.Toast(use_markup=False, title=label)
         toast.set_timeout(1)
         self._toast_overlay.add_toast(toast)
     # ── Playback event handlers ────────────────────────────────────────────────
@@ -171,7 +171,7 @@ class PlaybackMixin:
         delay = 2 ** self._radio_retry
         log.info('Stream cortado; reintento %d/%d en %d s',
                  self._radio_retry, self.RADIO_MAX_RETRIES, delay)
-        toast = Adw.Toast(title=_('Se cortó la emisión. Reconectando ({attempt}/{max_attempts})…')
+        toast = Adw.Toast(use_markup=False, title=_('Se cortó la emisión. Reconectando ({attempt}/{max_attempts})…')
                           .format(attempt=self._radio_retry,
                                   max_attempts=self.RADIO_MAX_RETRIES))
         toast.set_timeout(delay)

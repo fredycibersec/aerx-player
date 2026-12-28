@@ -218,7 +218,7 @@ class ControlsMixin:
         self._sleep_remaining = 0
         if minutes == 0:
             self._sleep_btn.set_tooltip_text(_('Temporizador de apagado'))
-            toast = Adw.Toast(title=_('Temporizador de apagado desactivado'))
+            toast = Adw.Toast(use_markup=False, title=_('Temporizador de apagado desactivado'))
             toast.set_timeout(2)
             self._toast_overlay.add_toast(toast)
             return
@@ -227,7 +227,7 @@ class ControlsMixin:
             'Temporizador de apagado: queda {minutes} min',
             'Temporizador de apagado: quedan {minutes} min', minutes).format(minutes=minutes))
         self._sleep_timer_id = GLib.timeout_add_seconds(60, self._tick_sleep_timer)
-        toast = Adw.Toast(title=ngettext(
+        toast = Adw.Toast(use_markup=False, title=ngettext(
             'La reproducción se detendrá en {minutes} minuto',
             'La reproducción se detendrá en {minutes} minutos', minutes).format(minutes=minutes))
         toast.set_timeout(2)
@@ -239,7 +239,7 @@ class ControlsMixin:
             self._sleep_btn.set_tooltip_text(_('Temporizador de apagado'))
             self._on_stop(None)
             self._toast_overlay.add_toast(
-                Adw.Toast(title=_('Temporizador de apagado: reproducción detenida')))
+                Adw.Toast(use_markup=False, title=_('Temporizador de apagado: reproducción detenida')))
             return GLib.SOURCE_REMOVE
         remaining = self._sleep_remaining
         self._sleep_btn.set_tooltip_text(ngettext(

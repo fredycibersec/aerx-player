@@ -175,7 +175,7 @@ class LocalMusicMixin:
     def _on_scan_folder(self, _btn):
         folder = Path(self._music_folder)
         if not folder.is_dir():
-            toast = Adw.Toast(title=_('Carpeta no encontrada: {folder}').format(
+            toast = Adw.Toast(use_markup=False, title=_('Carpeta no encontrada: {folder}').format(
                 folder=self._music_folder))
             self._toast_overlay.add_toast(toast)
             return
@@ -207,7 +207,7 @@ class LocalMusicMixin:
                 added).format(count=added)
         else:
             msg = _('No hay canciones nuevas')
-        self._toast_overlay.add_toast(Adw.Toast(title=msg))
+        self._toast_overlay.add_toast(Adw.Toast(use_markup=False, title=msg))
     def _collect_mp3_rows(self) -> list:
         """Return list of dicts with row data; must be called from main thread."""
         rows = []
@@ -340,7 +340,7 @@ class LocalMusicMixin:
         self._mp3_sort_btn.set_icon_name(icon)
         self._mp3_sort_btn.set_tooltip_text(label)
         self._mp3_list.invalidate_sort()
-        toast = Adw.Toast(title=label)
+        toast = Adw.Toast(use_markup=False, title=label)
         toast.set_timeout(1)
         self._toast_overlay.add_toast(toast)
     def _mp3_sort_func(self, row1, row2):

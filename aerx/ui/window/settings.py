@@ -166,7 +166,7 @@ class SettingsMixin:
         threading.Thread(target=lambda: save_config(self._config), daemon=True).start()
         if i18n.resolve_language(code) == i18n.current_language():
             return
-        toast = Adw.Toast(title=_('El nuevo idioma se aplicará al reiniciar'))
+        toast = Adw.Toast(use_markup=False, title=_('El nuevo idioma se aplicará al reiniciar'))
         toast.set_button_label(_('Reiniciar'))
         toast.connect('button-clicked', lambda _t: self._restart_app())
         self._toast_overlay.add_toast(toast)
@@ -193,7 +193,7 @@ class SettingsMixin:
         for dep in missing:
             log.warning('Falta la dependencia %s', dep)
         if missing:
-            toast = Adw.Toast(title=_('Faltan dependencias: {packages}').format(
+            toast = Adw.Toast(use_markup=False, title=_('Faltan dependencias: {packages}').format(
                 packages=', '.join(d.split(' ')[0] for d in missing)))
             toast.set_timeout(0)
             toast.set_button_label(_('Detalles'))

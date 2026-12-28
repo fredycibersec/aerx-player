@@ -169,33 +169,33 @@ msgstr "deskarga handiegia (> {limit} byte)"
 msgid "cancelado"
 msgstr "bertan behera utzita"
 
-#: aerx/core/recorder.py:57
+#: aerx/core/recorder.py:62
 msgid "sin título"
 msgstr "izengabea"
 
-#: aerx/core/recorder.py:65
+#: aerx/core/recorder.py:70
 msgid "esta emisora no emite un stream que se pueda grabar"
 msgstr "irrati honek ez du grabatu daitekeen korronterik igortzen"
 
-#: aerx/core/recorder.py:73
+#: aerx/core/recorder.py:82
 #, python-brace-format
 msgid "formato no reconocido ({content_type})"
 msgstr "formatu ezezaguna ({content_type})"
 
-#: aerx/core/recorder.py:74
+#: aerx/core/recorder.py:83
 msgid "desconocido"
 msgstr "ezezaguna"
 
-#: aerx/core/recorder.py:199
+#: aerx/core/recorder.py:208
 #, python-brace-format
 msgid "no se pudo escribir la grabación ({error})"
 msgstr "ezin izan da grabazioa idatzi ({error})"
 
-#: aerx/core/recorder.py:222
+#: aerx/core/recorder.py:231
 msgid "la emisora dejó de responder"
 msgstr "irratiak erantzuteari utzi dio"
 
-#: aerx/core/recorder.py:245
+#: aerx/core/recorder.py:254
 #, python-brace-format
 msgid "la emisora respondió {status}"
 msgstr "irratiaren erantzuna: {status}"
@@ -447,24 +447,24 @@ msgstr "Aktibatu ekualizadorea"
 msgid "Preajuste"
 msgstr "Aurrezarpena"
 
-#: aerx/ui/window/equalizer.py:66
-msgid "Preajuste del ecualizador"
-msgstr "Ekualizadorearen aurrezarpena"
-
-#: aerx/ui/window/equalizer.py:69
+#: aerx/ui/window/equalizer.py:61
 msgid "Restablecer"
 msgstr "Berrezarri"
 
-#: aerx/ui/window/equalizer.py:71
+#: aerx/ui/window/equalizer.py:63
 msgid "Poner todas las bandas a 0 dB"
 msgstr "Jarri banda guztiak 0 dB-ra"
 
-#: aerx/ui/window/equalizer.py:92
+#: aerx/ui/window/equalizer.py:82
+msgid "Preajuste del ecualizador"
+msgstr "Ekualizadorearen aurrezarpena"
+
+#: aerx/ui/window/equalizer.py:118
 #, python-brace-format
 msgid "Banda de {frequency}"
 msgstr "Banda: {frequency}"
 
-#: aerx/ui/window/equalizer.py:103
+#: aerx/ui/window/equalizer.py:129
 msgid ""
 "Al realzar bandas se baja un poco el volumen\n"
 "para que el sonido no sature."
@@ -472,12 +472,12 @@ msgstr ""
 "Bandak indartzean bolumena pixka bat jaisten da\n"
 "soinua satura ez dadin."
 
-#: aerx/ui/window/equalizer.py:125
+#: aerx/ui/window/equalizer.py:151
 #, python-brace-format
 msgid "Ecualizador: {preset}"
 msgstr "Ekualizadorea: {preset}"
 
-#: aerx/ui/window/equalizer.py:126
+#: aerx/ui/window/equalizer.py:152
 msgid "Ecualizador (desactivado)"
 msgstr "Ekualizadorea (desaktibatuta)"
 
@@ -511,85 +511,85 @@ msgstr ""
 msgid "Buscando…"
 msgstr "Bilatzen…"
 
-#: aerx/ui/window/explore.py:97 aerx/ui/window/podcast_page.py:237
+#: aerx/ui/window/explore.py:99 aerx/ui/window/podcast_page.py:237
 #, python-brace-format
 msgid "Error al buscar: {error}"
 msgstr "Errorea bilatzean: {error}"
 
-#: aerx/ui/window/explore.py:102
+#: aerx/ui/window/explore.py:104
 msgid "Sin resultados para esa búsqueda."
 msgstr "Bilaketa horrek ez du emaitzarik."
 
-#: aerx/ui/window/explore.py:122 aerx/ui/window/explore.py:124 aerx/ui/window/explore.py:143
+#: aerx/ui/window/explore.py:124 aerx/ui/window/explore.py:126 aerx/ui/window/explore.py:145
 msgid "Ya está en tu lista de emisoras"
 msgstr "Dagoeneko zure irrati-zerrendan dago"
 
-#: aerx/ui/window/explore.py:122
+#: aerx/ui/window/explore.py:124
 msgid "Añadir a tu lista de emisoras"
 msgstr "Gehitu zure irrati-zerrendara"
 
-#: aerx/ui/window/explore.py:144
+#: aerx/ui/window/explore.py:146
 #, python-brace-format
 msgid "Añadida: {name}"
 msgstr "Gehituta: {name}"
 
-#: aerx/ui/window/explore.py:167
+#: aerx/ui/window/explore.py:169
 msgid "Añadir emisora"
 msgstr "Gehitu irratia"
 
-#: aerx/ui/window/explore.py:168 aerx/ui/window/tag_editor.py:23
+#: aerx/ui/window/explore.py:170 aerx/ui/window/tag_editor.py:23
 msgid "Cancelar"
 msgstr "Utzi"
 
-#: aerx/ui/window/explore.py:169
+#: aerx/ui/window/explore.py:171
 msgid "Añadir"
 msgstr "Gehitu"
 
-#: aerx/ui/window/explore.py:177
+#: aerx/ui/window/explore.py:179
 msgid "Nombre de la emisora *"
 msgstr "Irratiaren izena *"
 
-#: aerx/ui/window/explore.py:178
+#: aerx/ui/window/explore.py:180
 msgid "Nombre de la emisora (obligatorio)"
 msgstr "Irratiaren izena (derrigorrezkoa)"
 
-#: aerx/ui/window/explore.py:182
+#: aerx/ui/window/explore.py:184
 msgid "URL del stream (http://…) *"
 msgstr "Korrontearen URLa (http://…) *"
 
-#: aerx/ui/window/explore.py:183
+#: aerx/ui/window/explore.py:185
 msgid "URL del stream (obligatoria)"
 msgstr "Korrontearen URLa (derrigorrezkoa)"
 
-#: aerx/ui/window/explore.py:187
+#: aerx/ui/window/explore.py:189
 msgid "Género (ej: Pop, Rock, Jazz)"
 msgstr "Generoa (adib.: Pop, Rock, Jazz)"
 
-#: aerx/ui/window/explore.py:188
+#: aerx/ui/window/explore.py:190
 msgid "Género"
 msgstr "Generoa"
 
-#: aerx/ui/window/explore.py:192
+#: aerx/ui/window/explore.py:194
 msgid "Bitrate kbps (ej: 128)"
 msgstr "Bit-tasa kbps (adib.: 128)"
 
-#: aerx/ui/window/explore.py:193
+#: aerx/ui/window/explore.py:195
 msgid "Bitrate en kbps"
 msgstr "Bit-tasa kbps-tan"
 
-#: aerx/ui/window/explore.py:210
+#: aerx/ui/window/explore.py:212
 msgid "El nombre y la URL son obligatorios"
 msgstr "Izena eta URLa derrigorrezkoak dira"
 
-#: aerx/ui/window/explore.py:217
+#: aerx/ui/window/explore.py:219
 msgid "La URL tiene que empezar por http:// o https://"
 msgstr "URLak http:// edo https:// hasiera izan behar du"
 
-#: aerx/ui/window/explore.py:220
+#: aerx/ui/window/explore.py:222
 msgid "Esa emisora ya está en la lista"
 msgstr "Irrati hori dagoeneko zerrendan dago"
 
-#: aerx/ui/window/explore.py:223
+#: aerx/ui/window/explore.py:225
 #, python-brace-format
 msgid "Emisora \"{name}\" añadida"
 msgstr "Irratia gehituta: \"{name}\""

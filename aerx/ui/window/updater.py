@@ -32,7 +32,7 @@ class UpdaterMixin:
         instalarla sola; si no, «Descargar» abre la release en el navegador."""
         if self._update_toast is not None or self._update_busy:
             return
-        toast = Adw.Toast(title=title or _('Nueva versión disponible: v{version}').format(
+        toast = Adw.Toast(use_markup=False, title=title or _('Nueva versión disponible: v{version}').format(
             version=info['version']))
         toast.set_timeout(0)
         if self._self_update_available() and info.get('deb_url') and info.get('sums_url'):
@@ -59,7 +59,7 @@ class UpdaterMixin:
         self._toast_overlay.add_toast(toast)
 
     def _update_status(self, title, timeout=0):
-        toast = Adw.Toast(title=title)
+        toast = Adw.Toast(use_markup=False, title=title)
         toast.set_timeout(timeout)
         self._show_update_toast(toast)
 
@@ -134,7 +134,7 @@ class UpdaterMixin:
 
     def _update_failed(self, message, info):
         self._update_busy = False
-        toast = Adw.Toast(title=_('No se pudo actualizar: {message}').format(message=message))
+        toast = Adw.Toast(use_markup=False, title=_('No se pudo actualizar: {message}').format(message=message))
         toast.set_timeout(0)
         url = info.get('page_url')
         if netsafe.is_trusted_release_url(url, update_check.GITHUB_REPO):
@@ -146,7 +146,7 @@ class UpdaterMixin:
 
     def _update_done(self, info):
         self._update_busy = False
-        toast = Adw.Toast(title=_('ÆRx Player v{version} instalado').format(version=info['version']))
+        toast = Adw.Toast(use_markup=False, title=_('ÆRx Player v{version} instalado').format(version=info['version']))
         toast.set_timeout(0)
         toast.set_button_label(_('Reiniciar'))
         toast.connect('button-clicked', lambda _t: self._restart_app())

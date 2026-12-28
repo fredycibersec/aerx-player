@@ -23,9 +23,10 @@ def load_stations_file() -> list:
 def load_config() -> dict:
     try:
         with open(CONFIG_FILE) as f:
-            return json.load(f)
+            data = json.load(f)
     except Exception:
         return {}
+    return data if isinstance(data, dict) else {}
 _SAVE_LOCK = threading.Lock()
 def atomic_write_json(path: Path, data) -> None:
     """Escritura atómica y serializada: evita que dos hilos (p.ej. guardar

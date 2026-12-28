@@ -72,14 +72,14 @@ class RecordingMixin:
         station = self._current_station
         if not (self._is_radio and self._radio_live and station):
             self._toast_overlay.add_toast(
-                Adw.Toast(title=_('Pon una emisora para poder grabarla')))
+                Adw.Toast(use_markup=False, title=_('Pon una emisora para poder grabarla')))
             return
         try:
             rec = StreamRecorder(station.get('url', ''), recordings_dir(),
                                  station.get('name', ''), self._on_recorder_event,
                                  split=self._config.get('record_split', True))
         except ValueError as e:
-            self._toast_overlay.add_toast(Adw.Toast(title=_('No se puede grabar: {error}').format(error=e)))
+            self._toast_overlay.add_toast(Adw.Toast(use_markup=False, title=_('No se puede grabar: {error}').format(error=e)))
             return
         self._recorder = rec
         rec.start()
@@ -112,14 +112,14 @@ class RecordingMixin:
     def _handle_recorder_event(self, kind, info):
         if kind == 'error':
             self._toast_overlay.add_toast(
-                Adw.Toast(title=_('Grabación detenida: {message}').format(
+                Adw.Toast(use_markup=False, title=_('Grabación detenida: {message}').format(
                     message=info['message'])))
             self._stop_recording()
         elif kind == 'stopped':
             files = info['files']
             if files:
                 n = len(files)
-                toast = Adw.Toast(
+                toast = Adw.Toast(use_markup=False,
                     title=ngettext('Grabación guardada ({n} archivo, {duration})',
                                    'Grabación guardada ({n} archivos, {duration})', n).format(
                         n=n, duration=_fmt_secs(info['seconds'])))

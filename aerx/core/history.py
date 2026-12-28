@@ -5,6 +5,7 @@ Las emisoras envían el título como texto libre, casi siempre
 que solo repiten el nombre de la emisora, y se guarda con fecha.
 """
 
+import math
 import re
 import time
 
@@ -29,19 +30,29 @@ def split_icy_title(title: str) -> tuple[str, str]:
     return '', title
 
 
+def _as_time(value) -> float:
+    try:
+        t = float(value or 0)
+    except (TypeError, ValueError):
+        return 0.0
+    # fromtimestamp() falla con valores enormes: más allá del año 2100, nada.
+    return t if math.isfinite(t) and 0 <= t < 4_102_444_800 else 0.0
+
+
 class SongHistory:
     """Lista de canciones, de la más reciente a la más antigua."""
 
     def __init__(self, entries=None, max_entries: int = MAX_ENTRIES):
         self.max_entries = max_entries
         self.entries: list[dict] = []
-        for e in entries or []:
+        # Viene de un JSON en disco: cualquier forma rara se ignora.
+        for e in entries if isinstance(entries, list) else []:
             if isinstance(e, dict) and _clean(e.get('title')):
                 self.entries.append({
                     'title':   _clean(e.get('title')),
                     'artist':  _clean(e.get('artist')),
                     'station': _clean(e.get('station')),
-                    'time':    float(e.get('time') or 0),
+                    'time':    _as_time(e.get('time')),
                 })
         del self.entries[max_entries:]
 

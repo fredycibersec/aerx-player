@@ -130,14 +130,14 @@ class HistoryMixin:
     def _copy_history_entry(self, entry: dict):
         text = SongHistory.as_text(entry)
         Gdk.Display.get_default().get_clipboard().set(text)
-        self._toast_overlay.add_toast(Adw.Toast(title=_('Copiado: {song}').format(song=text), timeout=2))
+        self._toast_overlay.add_toast(Adw.Toast(use_markup=False, title=_('Copiado: {song}').format(song=text), timeout=2))
 
     def _on_history_clear(self, _btn):
         backup = self._song_history.to_list()
         self._song_history.clear()
         self._refresh_history_list()
         self._schedule_history_save()
-        toast = Adw.Toast(title=_('Historial borrado'), timeout=5)
+        toast = Adw.Toast(use_markup=False, title=_('Historial borrado'), timeout=5)
         toast.set_button_label(_('Deshacer'))
         toast.connect('button-clicked', lambda _t: self._undo_history_clear(backup))
         self._toast_overlay.add_toast(toast)

@@ -49,7 +49,7 @@ class PodcastOpmlMixin:
     def _on_export_opml(self):
         if not self._podcasts_data.get('subscriptions'):
             self._toast_overlay.add_toast(
-                Adw.Toast(title=_('No hay suscripciones para exportar')))
+                Adw.Toast(use_markup=False, title=_('No hay suscripciones para exportar')))
             return
         dialog = Gtk.FileDialog()
         dialog.set_title(_('Exportar suscripciones'))
@@ -70,7 +70,7 @@ class PodcastOpmlMixin:
                            len(subs)).format(count=len(subs))
         except (OSError, TypeError) as e:
             msg = _('Error al exportar: {error}').format(error=e)
-        self._toast_overlay.add_toast(Adw.Toast(title=msg))
+        self._toast_overlay.add_toast(Adw.Toast(use_markup=False, title=msg))
 
     # ── Importar ─────────────────────────────────────────────────────────────
 
@@ -92,7 +92,7 @@ class PodcastOpmlMixin:
             with open(path, 'rb') as f:
                 feeds = opml.parse_opml(f.read())
         except (OSError, TypeError, ValueError) as e:
-            self._toast_overlay.add_toast(Adw.Toast(title=_('Error al importar: {error}').format(error=e)))
+            self._toast_overlay.add_toast(Adw.Toast(use_markup=False, title=_('Error al importar: {error}').format(error=e)))
             return
         self._import_podcast_feeds(feeds)
 
@@ -122,7 +122,7 @@ class PodcastOpmlMixin:
             else:
                 msg = ngettext('{imported} podcast importado', '{imported} podcasts importados',
                                imported).format(imported=imported)
-        self._toast_overlay.add_toast(Adw.Toast(title=msg))
+        self._toast_overlay.add_toast(Adw.Toast(use_markup=False, title=msg))
         if new:
             self._save_podcasts_async()
             self._refresh_podcast_subscriptions()

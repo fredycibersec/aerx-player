@@ -169,33 +169,33 @@ msgstr "baixada massa gran (> {limit} bytes)"
 msgid "cancelado"
 msgstr "cancel·lat"
 
-#: aerx/core/recorder.py:57
+#: aerx/core/recorder.py:62
 msgid "sin título"
 msgstr "sense títol"
 
-#: aerx/core/recorder.py:65
+#: aerx/core/recorder.py:70
 msgid "esta emisora no emite un stream que se pueda grabar"
 msgstr "aquesta emissora no emet cap flux que es pugui enregistrar"
 
-#: aerx/core/recorder.py:73
+#: aerx/core/recorder.py:82
 #, python-brace-format
 msgid "formato no reconocido ({content_type})"
 msgstr "format no reconegut ({content_type})"
 
-#: aerx/core/recorder.py:74
+#: aerx/core/recorder.py:83
 msgid "desconocido"
 msgstr "desconegut"
 
-#: aerx/core/recorder.py:199
+#: aerx/core/recorder.py:208
 #, python-brace-format
 msgid "no se pudo escribir la grabación ({error})"
 msgstr "no s'ha pogut escriure l'enregistrament ({error})"
 
-#: aerx/core/recorder.py:222
+#: aerx/core/recorder.py:231
 msgid "la emisora dejó de responder"
 msgstr "l'emissora ha deixat de respondre"
 
-#: aerx/core/recorder.py:245
+#: aerx/core/recorder.py:254
 #, python-brace-format
 msgid "la emisora respondió {status}"
 msgstr "l'emissora ha respost {status}"
@@ -446,24 +446,24 @@ msgstr "Activa l'equalitzador"
 msgid "Preajuste"
 msgstr "Preajust"
 
-#: aerx/ui/window/equalizer.py:66
-msgid "Preajuste del ecualizador"
-msgstr "Preajust de l'equalitzador"
-
-#: aerx/ui/window/equalizer.py:69
+#: aerx/ui/window/equalizer.py:61
 msgid "Restablecer"
 msgstr "Restableix"
 
-#: aerx/ui/window/equalizer.py:71
+#: aerx/ui/window/equalizer.py:63
 msgid "Poner todas las bandas a 0 dB"
 msgstr "Posa totes les bandes a 0 dB"
 
-#: aerx/ui/window/equalizer.py:92
+#: aerx/ui/window/equalizer.py:82
+msgid "Preajuste del ecualizador"
+msgstr "Preajust de l'equalitzador"
+
+#: aerx/ui/window/equalizer.py:118
 #, python-brace-format
 msgid "Banda de {frequency}"
 msgstr "Banda de {frequency}"
 
-#: aerx/ui/window/equalizer.py:103
+#: aerx/ui/window/equalizer.py:129
 msgid ""
 "Al realzar bandas se baja un poco el volumen\n"
 "para que el sonido no sature."
@@ -471,12 +471,12 @@ msgstr ""
 "En realçar bandes s'abaixa una mica el volum\n"
 "perquè el so no saturi."
 
-#: aerx/ui/window/equalizer.py:125
+#: aerx/ui/window/equalizer.py:151
 #, python-brace-format
 msgid "Ecualizador: {preset}"
 msgstr "Equalitzador: {preset}"
 
-#: aerx/ui/window/equalizer.py:126
+#: aerx/ui/window/equalizer.py:152
 msgid "Ecualizador (desactivado)"
 msgstr "Equalitzador (desactivat)"
 
@@ -510,85 +510,85 @@ msgstr ""
 msgid "Buscando…"
 msgstr "S'està cercant…"
 
-#: aerx/ui/window/explore.py:97 aerx/ui/window/podcast_page.py:237
+#: aerx/ui/window/explore.py:99 aerx/ui/window/podcast_page.py:237
 #, python-brace-format
 msgid "Error al buscar: {error}"
 msgstr "Error en cercar: {error}"
 
-#: aerx/ui/window/explore.py:102
+#: aerx/ui/window/explore.py:104
 msgid "Sin resultados para esa búsqueda."
 msgstr "No hi ha resultats per a aquesta cerca."
 
-#: aerx/ui/window/explore.py:122 aerx/ui/window/explore.py:124 aerx/ui/window/explore.py:143
+#: aerx/ui/window/explore.py:124 aerx/ui/window/explore.py:126 aerx/ui/window/explore.py:145
 msgid "Ya está en tu lista de emisoras"
 msgstr "Ja és a la teva llista d'emissores"
 
-#: aerx/ui/window/explore.py:122
+#: aerx/ui/window/explore.py:124
 msgid "Añadir a tu lista de emisoras"
 msgstr "Afegeix a la teva llista d'emissores"
 
-#: aerx/ui/window/explore.py:144
+#: aerx/ui/window/explore.py:146
 #, python-brace-format
 msgid "Añadida: {name}"
 msgstr "Afegida: {name}"
 
-#: aerx/ui/window/explore.py:167
+#: aerx/ui/window/explore.py:169
 msgid "Añadir emisora"
 msgstr "Afegeix una emissora"
 
-#: aerx/ui/window/explore.py:168 aerx/ui/window/tag_editor.py:23
+#: aerx/ui/window/explore.py:170 aerx/ui/window/tag_editor.py:23
 msgid "Cancelar"
 msgstr "Cancel·la"
 
-#: aerx/ui/window/explore.py:169
+#: aerx/ui/window/explore.py:171
 msgid "Añadir"
 msgstr "Afegeix"
 
-#: aerx/ui/window/explore.py:177
+#: aerx/ui/window/explore.py:179
 msgid "Nombre de la emisora *"
 msgstr "Nom de l'emissora *"
 
-#: aerx/ui/window/explore.py:178
+#: aerx/ui/window/explore.py:180
 msgid "Nombre de la emisora (obligatorio)"
 msgstr "Nom de l'emissora (obligatori)"
 
-#: aerx/ui/window/explore.py:182
+#: aerx/ui/window/explore.py:184
 msgid "URL del stream (http://…) *"
 msgstr "URL del flux (http://…) *"
 
-#: aerx/ui/window/explore.py:183
+#: aerx/ui/window/explore.py:185
 msgid "URL del stream (obligatoria)"
 msgstr "URL del flux (obligatori)"
 
-#: aerx/ui/window/explore.py:187
+#: aerx/ui/window/explore.py:189
 msgid "Género (ej: Pop, Rock, Jazz)"
 msgstr "Gènere (p. ex.: Pop, Rock, Jazz)"
 
-#: aerx/ui/window/explore.py:188
+#: aerx/ui/window/explore.py:190
 msgid "Género"
 msgstr "Gènere"
 
-#: aerx/ui/window/explore.py:192
+#: aerx/ui/window/explore.py:194
 msgid "Bitrate kbps (ej: 128)"
 msgstr "Taxa de bits kbps (p. ex.: 128)"
 
-#: aerx/ui/window/explore.py:193
+#: aerx/ui/window/explore.py:195
 msgid "Bitrate en kbps"
 msgstr "Taxa de bits en kbps"
 
-#: aerx/ui/window/explore.py:210
+#: aerx/ui/window/explore.py:212
 msgid "El nombre y la URL son obligatorios"
 msgstr "El nom i l'URL són obligatoris"
 
-#: aerx/ui/window/explore.py:217
+#: aerx/ui/window/explore.py:219
 msgid "La URL tiene que empezar por http:// o https://"
 msgstr "L'URL ha de començar per http:// o https://"
 
-#: aerx/ui/window/explore.py:220
+#: aerx/ui/window/explore.py:222
 msgid "Esa emisora ya está en la lista"
 msgstr "Aquesta emissora ja és a la llista"
 
-#: aerx/ui/window/explore.py:223
+#: aerx/ui/window/explore.py:225
 #, python-brace-format
 msgid "Emisora \"{name}\" añadida"
 msgstr "S'ha afegit l'emissora «{name}»"

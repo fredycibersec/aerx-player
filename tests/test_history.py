@@ -47,3 +47,11 @@ def test_max_entries_and_roundtrip():
     assert again.to_list() == h.to_list()
     h.clear()
     assert h.entries == []
+
+
+def test_malformed_saved_entries_do_not_crash():
+    h = SongHistory([{'title': 'a', 'time': 'abc'}, {'title': 'b', 'time': 1e300},
+                     {'title': 'c', 'time': float('nan')}, 'x', None, {'title': 'd', 'time': 5}])
+    assert [(e['title'], e['time']) for e in h.entries] == [('a', 0), ('b', 0), ('c', 0), ('d', 5)]
+    assert SongHistory({'title': 'a'}).entries == []
+    assert SongHistory(7).entries == []

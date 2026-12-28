@@ -42,6 +42,7 @@ _NOT_RECORDABLE = ('mpegurl', 'scpls', 'x-mpegurl', 'vnd.apple', 'text/', 'html'
 _TITLE_RE = re.compile(rb"StreamTitle='(.*?)';", re.S)
 _BAD_CHARS = re.compile(r'[\x00-\x1f\x7f/\\:*?"<>|]+')
 MAX_NAME = 120
+MAX_NAME_BYTES = 200
 MAX_RETRIES = 3
 
 
@@ -53,8 +54,12 @@ def safe_filename(text: str, limit: int = MAX_NAME) -> str:
     """Nombre de archivo válido en Linux, Windows y FAT: sin separadores ni
     caracteres reservados, sin puntos o espacios al principio/final."""
     name = _BAD_CHARS.sub(' ', text or '')
-    name = ' '.join(name.split()).strip(' .')
-    return name[:limit].rstrip(' .') or _('sin título')
+    name = ' '.join(name.split()).strip(' .')[:limit]
+    # Linux limita el nombre a 255 bytes: con títulos en CJK o emojis,
+    # 120 caracteres pueden pasarse. Se deja sitio para « (n)» y la extensión.
+    while len(name.encode('utf-8')) > MAX_NAME_BYTES:
+        name = name[:-1]
+    return name.rstrip(' .') or _('sin título')
 
 
 def format_for(content_type: str, url: str = '') -> tuple[str, bool]:
@@ -69,7 +74,11 @@ def format_for(content_type: str, url: str = '') -> tuple[str, bool]:
     if suffix in _EXT_FALLBACK:
         return _EXT_FALLBACK[suffix]
     if ctype.startswith('audio/'):
-        return '.' + safe_filename(ctype[6:], 8).lower(), False
+        # La extensión la propone el servidor: solo se aceptan las de audio,
+        # para no dejar en la carpeta de música un «.desktop» o un «.sh».
+        ext = '.' + safe_filename(ctype[6:], 8).lower()
+        if ext in netsafe.AUDIO_EXTS:
+            return ext, False
     raise RecordingError(_('formato no reconocido ({content_type})').format(
         content_type=ctype or _('desconocido')))
 

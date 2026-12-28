@@ -319,7 +319,7 @@ class PodcastPageMixin:
                 if err or not path:
                     row.set_download_state('none')
                     self._toast_overlay.add_toast(
-                        Adw.Toast(title=_('No se pudo descargar: {error}').format(
+                        Adw.Toast(use_markup=False, title=_('No se pudo descargar: {error}').format(
                             error=err or _('error desconocido'))))
                     return
                 entry = self._podcasts_data.setdefault('episodes', {}).setdefault(ep['guid'], {})

@@ -94,7 +94,9 @@ class ExploreMixin:
             )
     def _on_explore_result(self, stations, error):
         if error:
-            self._explore_status.set_description(_('Error al buscar: {error}').format(error=error))
+            # La descripción de Adw.StatusPage es marcado: el error trae texto del servidor.
+            self._explore_status.set_description(GLib.markup_escape_text(
+                _('Error al buscar: {error}').format(error=error)))
             self._explore_stack.set_visible_child_name('empty')
             return
         stations = stations or []
@@ -141,7 +143,7 @@ class ExploreMixin:
         btn.set_icon_name('m3-star-symbolic')
         btn.set_sensitive(False)
         btn.set_tooltip_text(_('Ya está en tu lista de emisoras'))
-        self._toast_overlay.add_toast(Adw.Toast(title=_('Añadida: {name}').format(name=station.get('name', ''))))
+        self._toast_overlay.add_toast(Adw.Toast(use_markup=False, title=_('Añadida: {name}').format(name=station.get('name', ''))))
     def _on_explore_row_activated(self, _listbox, row):
         if not isinstance(row, StationRow):
             return
@@ -207,19 +209,19 @@ class ExploreMixin:
         bitrate = bitrate_e.get_text().strip()
         if not name or not url:
             self._toast_overlay.add_toast(
-                Adw.Toast(title=_('El nombre y la URL son obligatorios')))
+                Adw.Toast(use_markup=False, title=_('El nombre y la URL son obligatorios')))
             return
         station = netsafe.sanitize_station(
             {'name': name, 'url': url, 'genre': genre,
              'bitrate': bitrate, 'description': '', 'favicon': ''})
         if station is None:
             self._toast_overlay.add_toast(
-                Adw.Toast(title=_('La URL tiene que empezar por http:// o https://')))
+                Adw.Toast(use_markup=False, title=_('La URL tiene que empezar por http:// o https://')))
             return
         if station['url'] in self._station_rows:
-            self._toast_overlay.add_toast(Adw.Toast(title=_('Esa emisora ya está en la lista')))
+            self._toast_overlay.add_toast(Adw.Toast(use_markup=False, title=_('Esa emisora ya está en la lista')))
             return
         self._add_station_row(station)
-        toast = Adw.Toast(title=_('Emisora "{name}" añadida').format(name=name))
+        toast = Adw.Toast(use_markup=False, title=_('Emisora "{name}" añadida').format(name=name))
         toast.set_timeout(2)
         self._toast_overlay.add_toast(toast)

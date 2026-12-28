@@ -110,7 +110,7 @@ class FavoritesMixin:
     def _on_export_favorites(self, _btn):
         if not self._favorites:
             self._toast_overlay.add_toast(
-                Adw.Toast(title=_('No hay favoritos para exportar')))
+                Adw.Toast(use_markup=False, title=_('No hay favoritos para exportar')))
             return
         dialog = Gtk.FileDialog()
         dialog.set_title(_('Exportar favoritos'))
@@ -129,11 +129,11 @@ class FavoritesMixin:
             with open(gfile.get_path(), 'w', encoding='utf-8') as f:
                 json.dump(stations, f, indent=2, ensure_ascii=False)
             n = len(stations)
-            toast = Adw.Toast(title=ngettext('{n} favorito exportado', '{n} favoritos exportados',
+            toast = Adw.Toast(use_markup=False, title=ngettext('{n} favorito exportado', '{n} favoritos exportados',
                                              n).format(n=n))
             self._toast_overlay.add_toast(toast)
         except Exception as e:
-            self._toast_overlay.add_toast(Adw.Toast(
+            self._toast_overlay.add_toast(Adw.Toast(use_markup=False,
                 title=_('Error al exportar: {error}').format(error=e)))
     def _on_import_favorites(self, _btn):
         dialog = Gtk.FileDialog()
@@ -159,7 +159,7 @@ class FavoritesMixin:
             with open(path, encoding='utf-8') as f:
                 stations = netsafe.sanitize_station_list(json.load(f))
         except Exception as e:
-            self._toast_overlay.add_toast(Adw.Toast(
+            self._toast_overlay.add_toast(Adw.Toast(use_markup=False,
                 title=_('Error al importar: {error}').format(error=e)))
             return
         added = 0
@@ -177,6 +177,6 @@ class FavoritesMixin:
             threading.Thread(target=lambda: save_config(self._config), daemon=True).start()
             self._radio_list.invalidate_sort()
             self._radio_list.invalidate_filter()
-        self._toast_overlay.add_toast(Adw.Toast(
+        self._toast_overlay.add_toast(Adw.Toast(use_markup=False,
             title=ngettext('{n} favorito importado', '{n} favoritos importados',
                            added).format(n=added)))

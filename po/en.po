@@ -136,12 +136,14 @@ msgstr "ÆRx Player subscriptions"
 #: aerx/core/player.py:128
 msgid ""
 "Dirección no permitida: solo se reproducen URLs http/https y archivos locales."
-msgstr "Address not allowed: only http/https URLs and local files can be played."
+msgstr ""
+"Address not allowed: only http/https URLs and local files can be played."
 
 #: aerx/core/player.py:280
 msgid ""
 "No se pudo determinar el tipo de stream. La emisora puede estar caída o la URL puede haber cambiado."
-msgstr "Could not determine the stream type. The station may be down or its URL may have changed."
+msgstr ""
+"Could not determine the stream type. The station may be down or its URL may have changed."
 
 #: aerx/core/player.py:282
 msgid "No se pudo conectar a la emisora. Comprueba tu conexión a internet."
@@ -150,7 +152,8 @@ msgstr "Could not connect to the station. Check your internet connection."
 #: aerx/core/player.py:284
 msgid ""
 "La URL del stream no existe (404). La emisora puede haber cambiado de dirección."
-msgstr "The stream URL does not exist (404). The station may have changed its address."
+msgstr ""
+"The stream URL does not exist (404). The station may have changed its address."
 
 #: aerx/core/podcasts.py:41 aerx/core/podcasts.py:89 aerx/core/podcasts.py:98 aerx/core/radio_browser.py:23 aerx/core/radio_browser.py:50 aerx/core/radio_browser.py:60
 #, python-brace-format
@@ -166,33 +169,33 @@ msgstr "download too large (> {limit} bytes)"
 msgid "cancelado"
 msgstr "cancelled"
 
-#: aerx/core/recorder.py:57
+#: aerx/core/recorder.py:62
 msgid "sin título"
 msgstr "untitled"
 
-#: aerx/core/recorder.py:65
+#: aerx/core/recorder.py:70
 msgid "esta emisora no emite un stream que se pueda grabar"
 msgstr "this station does not broadcast a recordable stream"
 
-#: aerx/core/recorder.py:73
+#: aerx/core/recorder.py:82
 #, python-brace-format
 msgid "formato no reconocido ({content_type})"
 msgstr "unrecognized format ({content_type})"
 
-#: aerx/core/recorder.py:74
+#: aerx/core/recorder.py:83
 msgid "desconocido"
 msgstr "unknown"
 
-#: aerx/core/recorder.py:199
+#: aerx/core/recorder.py:208
 #, python-brace-format
 msgid "no se pudo escribir la grabación ({error})"
 msgstr "could not write the recording ({error})"
 
-#: aerx/core/recorder.py:222
+#: aerx/core/recorder.py:231
 msgid "la emisora dejó de responder"
 msgstr "the station stopped responding"
 
-#: aerx/core/recorder.py:245
+#: aerx/core/recorder.py:254
 #, python-brace-format
 msgid "la emisora respondió {status}"
 msgstr "the station responded {status}"
@@ -225,7 +228,8 @@ msgstr "the release does not include the .deb package and its SHA256SUMS"
 #: aerx/core/updater.py:150
 msgid ""
 "la suma SHA-256 del paquete no coincide: descarga corrupta o manipulada"
-msgstr "the package SHA-256 checksum does not match: corrupted or tampered download"
+msgstr ""
+"the package SHA-256 checksum does not match: corrupted or tampered download"
 
 #: aerx/core/updater.py:153
 msgid "el paquete descargado no es ÆRx Player"
@@ -443,24 +447,24 @@ msgstr "Enable the equalizer"
 msgid "Preajuste"
 msgstr "Preset"
 
-#: aerx/ui/window/equalizer.py:66
-msgid "Preajuste del ecualizador"
-msgstr "Equalizer preset"
-
-#: aerx/ui/window/equalizer.py:69
+#: aerx/ui/window/equalizer.py:61
 msgid "Restablecer"
 msgstr "Reset"
 
-#: aerx/ui/window/equalizer.py:71
+#: aerx/ui/window/equalizer.py:63
 msgid "Poner todas las bandas a 0 dB"
 msgstr "Set all bands to 0 dB"
 
-#: aerx/ui/window/equalizer.py:92
+#: aerx/ui/window/equalizer.py:82
+msgid "Preajuste del ecualizador"
+msgstr "Equalizer preset"
+
+#: aerx/ui/window/equalizer.py:118
 #, python-brace-format
 msgid "Banda de {frequency}"
 msgstr "{frequency} band"
 
-#: aerx/ui/window/equalizer.py:103
+#: aerx/ui/window/equalizer.py:129
 msgid ""
 "Al realzar bandas se baja un poco el volumen\n"
 "para que el sonido no sature."
@@ -468,12 +472,12 @@ msgstr ""
 "Boosting bands lowers the volume slightly\n"
 "to keep the sound from clipping."
 
-#: aerx/ui/window/equalizer.py:125
+#: aerx/ui/window/equalizer.py:151
 #, python-brace-format
 msgid "Ecualizador: {preset}"
 msgstr "Equalizer: {preset}"
 
-#: aerx/ui/window/equalizer.py:126
+#: aerx/ui/window/equalizer.py:152
 msgid "Ecualizador (desactivado)"
 msgstr "Equalizer (off)"
 
@@ -506,85 +510,85 @@ msgstr "Search by genre or tag, or press Search to see stations from Spain."
 msgid "Buscando…"
 msgstr "Searching…"
 
-#: aerx/ui/window/explore.py:97 aerx/ui/window/podcast_page.py:237
+#: aerx/ui/window/explore.py:99 aerx/ui/window/podcast_page.py:237
 #, python-brace-format
 msgid "Error al buscar: {error}"
 msgstr "Search error: {error}"
 
-#: aerx/ui/window/explore.py:102
+#: aerx/ui/window/explore.py:104
 msgid "Sin resultados para esa búsqueda."
 msgstr "No results for that search."
 
-#: aerx/ui/window/explore.py:122 aerx/ui/window/explore.py:124 aerx/ui/window/explore.py:143
+#: aerx/ui/window/explore.py:124 aerx/ui/window/explore.py:126 aerx/ui/window/explore.py:145
 msgid "Ya está en tu lista de emisoras"
 msgstr "Already in your station list"
 
-#: aerx/ui/window/explore.py:122
+#: aerx/ui/window/explore.py:124
 msgid "Añadir a tu lista de emisoras"
 msgstr "Add to your station list"
 
-#: aerx/ui/window/explore.py:144
+#: aerx/ui/window/explore.py:146
 #, python-brace-format
 msgid "Añadida: {name}"
 msgstr "Added: {name}"
 
-#: aerx/ui/window/explore.py:167
+#: aerx/ui/window/explore.py:169
 msgid "Añadir emisora"
 msgstr "Add station"
 
-#: aerx/ui/window/explore.py:168 aerx/ui/window/tag_editor.py:23
+#: aerx/ui/window/explore.py:170 aerx/ui/window/tag_editor.py:23
 msgid "Cancelar"
 msgstr "Cancel"
 
-#: aerx/ui/window/explore.py:169
+#: aerx/ui/window/explore.py:171
 msgid "Añadir"
 msgstr "Add"
 
-#: aerx/ui/window/explore.py:177
+#: aerx/ui/window/explore.py:179
 msgid "Nombre de la emisora *"
 msgstr "Station name *"
 
-#: aerx/ui/window/explore.py:178
+#: aerx/ui/window/explore.py:180
 msgid "Nombre de la emisora (obligatorio)"
 msgstr "Station name (required)"
 
-#: aerx/ui/window/explore.py:182
+#: aerx/ui/window/explore.py:184
 msgid "URL del stream (http://…) *"
 msgstr "Stream URL (http://…) *"
 
-#: aerx/ui/window/explore.py:183
+#: aerx/ui/window/explore.py:185
 msgid "URL del stream (obligatoria)"
 msgstr "Stream URL (required)"
 
-#: aerx/ui/window/explore.py:187
+#: aerx/ui/window/explore.py:189
 msgid "Género (ej: Pop, Rock, Jazz)"
 msgstr "Genre (e.g. Pop, Rock, Jazz)"
 
-#: aerx/ui/window/explore.py:188
+#: aerx/ui/window/explore.py:190
 msgid "Género"
 msgstr "Genre"
 
-#: aerx/ui/window/explore.py:192
+#: aerx/ui/window/explore.py:194
 msgid "Bitrate kbps (ej: 128)"
 msgstr "Bitrate kbps (e.g. 128)"
 
-#: aerx/ui/window/explore.py:193
+#: aerx/ui/window/explore.py:195
 msgid "Bitrate en kbps"
 msgstr "Bitrate in kbps"
 
-#: aerx/ui/window/explore.py:210
+#: aerx/ui/window/explore.py:212
 msgid "El nombre y la URL son obligatorios"
 msgstr "Name and URL are required"
 
-#: aerx/ui/window/explore.py:217
+#: aerx/ui/window/explore.py:219
 msgid "La URL tiene que empezar por http:// o https://"
 msgstr "The URL must start with http:// or https://"
 
-#: aerx/ui/window/explore.py:220
+#: aerx/ui/window/explore.py:222
 msgid "Esa emisora ya está en la lista"
 msgstr "That station is already in the list"
 
-#: aerx/ui/window/explore.py:223
+#: aerx/ui/window/explore.py:225
 #, python-brace-format
 msgid "Emisora \"{name}\" añadida"
 msgstr "Station \"{name}\" added"
@@ -1048,7 +1052,8 @@ msgstr "Color scheme"
 #: aerx/ui/window/settings.py:76
 msgid ""
 "Las paletas de temas de editor/terminal (Dracula, Nord, Catppuccin…) tienen un aspecto fijo, independiente del ajuste Tema de arriba."
-msgstr "Editor/terminal theme palettes (Dracula, Nord, Catppuccin…) have a fixed look, independent of the Theme setting above."
+msgstr ""
+"Editor/terminal theme palettes (Dracula, Nord, Catppuccin…) have a fixed look, independent of the Theme setting above."
 
 #: aerx/ui/window/settings.py:88 aerx/ui/window/shortcuts.py:41
 msgid "General"
@@ -1069,7 +1074,8 @@ msgstr "When recording radio, save each song to its own file"
 #: aerx/ui/window/settings.py:108
 msgid ""
 "Solo si la emisora anuncia los títulos. Las grabaciones se guardan en la carpeta Música, en «ÆRx Grabaciones»."
-msgstr "Only if the station announces song titles. Recordings are saved in the Music folder, under “ÆRx Grabaciones”."
+msgstr ""
+"Only if the station announces song titles. Recordings are saved in the Music folder, under “ÆRx Grabaciones”."
 
 #: aerx/ui/window/settings.py:114
 msgid "Ver los atajos de teclado"
