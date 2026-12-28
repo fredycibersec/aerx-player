@@ -16,6 +16,7 @@ os.environ.setdefault(
     'PULSE_PROP', "application.name='ÆRx Player' application.icon_name=aerx-player")
 
 from aerx import APP_ID, paths
+from aerx.desktop import launcher
 
 from aerx.ui.window import RadioWindow
 
@@ -40,6 +41,7 @@ class RadioApp(Adw.Application):
         win.present()
 def main():
     paths.migrate_legacy_config_dir()
+    launcher.migrate_dock_favorite()
     # AERX_DEBUG=1 muestra también los errores que la app recupera sola.
     logging.basicConfig(
         level=logging.DEBUG if os.environ.get('AERX_DEBUG') else logging.WARNING,
